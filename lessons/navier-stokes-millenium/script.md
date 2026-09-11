@@ -101,25 +101,25 @@ These equations were ordinary differential equations. To build our way toward Na
 @cue(source = none, time = 0)
 @cue(time -> 1, over: 11s, ease: linear)
 @board(heat-law: $\partial_t T=\kappa\Delta T$)
-One of the simplest and most useful PDE in physics is the heat equation. [[show the equation]]. It governs the evolution of temperature for every point in space, and the temperature evolves over time following this equation.
+One of the simplest and most useful PDEs in physics is the heat equation. [[show the equation]]. It governs the evolution of temperature for every point in space, and the temperature evolves over time following this equation.
 
 @cue(time = 0)
 @cue(time -> 0.8, over: 11s, ease: linear)
-When we consider PDEs, we not only have to specify the initial condition, how is the temperature at t=0, @clear(heat-law) @board(heat-boundary: $\begin{gathered}T(0,y,t)=T(2\pi,y,t)\\T(x,0,t)=T(x,2\pi,t)\end{gathered}$) but also the boundary conditions : what happens on the spatial boundary of the domain.
+When we consider PDEs, we have to specify not only the initial condition, the temperature at every point at time zero, @clear(heat-law) @board(heat-boundary: $\begin{gathered}T(0,y,t)=T(2\pi,y,t)\\T(x,0,t)=T(x,2\pi,t)\end{gathered}$) but also the boundary conditions: what happens at the spatial boundary of the domain.
 
 @cue(time -> 3, over: 20s, ease: linear)
-One way to circumvent this is to consider an infinite space, no boundaries. Another way is to apply the so-called periodic boundary conditions. We identify the opposite sides of the domain. In 2D, it geometrically corresponds to solving the equation on a torus. This is what we do here, see how the red spot on the left also appear on the right.
+One way to circumvent this is to consider an infinite space, no boundaries. Another way is to apply the so-called periodic boundary conditions. We identify the opposite sides of the domain. In 2D, it geometrically corresponds to solving the equation on a torus. This is what we do here, see how the red spot on the left also appears on the right.
 
 @clear(heat-boundary)
 @board(heat-diffusion-law: $\partial_t T=\kappa\Delta T$)
 @cue(time = 0)
-Here I set up a certain initial condition, and @cue(time -> 12, over: 17s, ease: linear) if we advance time, we can see how the temperature evolves. One thing you might observe from here is that temperature spreads, but it does not seem like it can explodes anywhere. We don't see singularity. You might think : maybe we should try with different initial conditions ? Well it won't work either.
+Here I set up a certain initial condition, and @cue(time -> 12, over: 17s, ease: linear) if we advance time, we can see how the temperature evolves. One thing you might observe from here is that temperature spreads, but it does not seem like it can explode anywhere. We don't see a singularity. You might think: maybe we should try with different initial conditions? Well it won't work either.
 
 @clear(board)
 @board(heat-bounds: $\begin{gathered}\min T_0\leq T(x,y,t)\\\leq\max T_0\end{gathered}$)
 @cue(time = 0)
 @cue(time -> 12, over: 17s, ease: linear)
-Indeed for the heat equation, there is a mathematical proof that the temperature anywhere can never go above the highest temperature present in the initial conditions. And similarly for the lowest temperature. No matter the initial condition, the temperature will stay bounded. There is no blow-up.
+Indeed, for the heat equation without sources, the maximum principle tells us that the temperature stays between its initial minimum and maximum. For example, temperatures that start between minus twenty and plus twenty degrees Celsius stay within that range. Starting from any bounded temperature field, diffusion alone cannot produce a blow-up.
 
 @clear(board)
 @board(heat-forced-law: $\partial_t T=\kappa\Delta T+\htmlClass{source}{S}$)
@@ -127,7 +127,7 @@ Indeed for the heat equation, there is a mathematical proof that the temperature
 @cue(source = static, time = 0)
 @cue(time -> 12, over: 11.5s, ease: linear)
 To make things more interesting, we could add heat sources. [[Add S(x,t) to the equation]]
-In practice, it means that the equation gets a second term on the right hand side, which represents sources that can act wherever and whenever we want. @cue(source = pulsing, time = 0) @cue(time -> 36, over: 18s, ease: linear) @board(heat-pulses: $S_i(t)=A\sin(\cfrac{\pi t}{2}+\phi_i)$) Now the question becomes : can we imagine a certain way of distributing the sources so that we get a blow-up. Once again, we can prove the answer is no. @clear(board) @board(heat-forcing: $\begin{gathered}\|T(t)\|_\infty\leq\|T_0\|_\infty\\+\int_0^t\|S(\tau)\|_\infty\,d\tau\end{gathered}$) If you keep regular sources, meaning they themselves don't reach infinity in finite time, the temperature will never blow-up. No matter how strong the sources are.
+The extra term represents sources that can vary in space and time. The static heater can push temperatures above twenty degrees Celsius. Exceeding the initial range is not a singularity: the temperature is still finite. @cue(source = pulsing, time = 0) @cue(time -> 36, over: 18s, ease: linear) @board(heat-pulses: $S_i(t)=A\sin(\cfrac{\pi t}{2}+\phi_i)$) Now the question becomes: can we imagine a way of distributing the sources that causes a blow-up? @clear(board) @board(heat-forcing: $\begin{gathered}\|T(t)\|_\infty\leq\|T_0\|_\infty\\+\int_0^t\|S(\tau)\|_\infty\,d\tau\end{gathered}$) If the sources remain uniformly bounded across the domain over every finite time interval, the temperature cannot blow up in finite time. This holds even for very strong sources.
 
 
 [[SCENE 4 : vortex stretching in a 3D fluid]]

@@ -3,7 +3,10 @@
 The author's current script now has scene switches, parameter movements, board
 equations, and two silent exploration pauses. The board contains equations only.
 The ODE narration spells out mathematical expressions for TTS, while its board
-retains the mathematical notation. Other spoken passages are preserved.
+retains the mathematical notation. The heat narration uses the −20 to +20 °C
+example for diffusion alone, distinguishes heating beyond the initial range
+from blow-up, and states the bounded-source condition. Other spoken passages
+are preserved.
 Double-bracket hints remain beside the cues for review. The
 vortex radius hint now uses the model's actual diffusion coefficient, `4ν`.
 
