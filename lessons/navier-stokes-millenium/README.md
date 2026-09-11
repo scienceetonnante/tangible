@@ -150,8 +150,10 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   The rectangular domain has 24 columns and 16 rows of square cells, without
   edge arrows. The hot region near the left edge continues on the right edge.
   The time slider sits lower to allow a taller field. The color scale stays
-  fixed from −20 to +20 °C; the minimum and maximum inside the upper-left corner
-  use the same Celsius scale and report values beyond the color limits.
+  fixed from −20 to +20 °C, with very light gray at zero, blue for cold,
+  and red for hot. The initial cold pulse reaches about −10 °C while the hot
+  pulse reaches about +20 °C. There is no minimum/maximum readout. Inequality
+  signs on the legend indicate when temperatures exceed the color limits.
   Red plus markers add heat and blue minus markers remove
   it. Their brightness follows the absolute source strength. These sources
   change temperature; they do not hold it at a prescribed value. Time reaches
@@ -178,7 +180,7 @@ The scenes share one dark palette, a 16:9 player, a time slider near the bottom,
 and a fixed equation board on the right. No scene draws its own title or board.
 Every scene's time slider uses a 2-pixel line and a 14-pixel round blue thumb,
 with a 44-pixel-tall input area for touch interaction.
-Heat extrema sit inside the field's upper-left corner; the ODE blow-up time
+The ODE blow-up time
 follows its dashed line in the chart. The drawing reserves space
 for both controls and up to three caption lines, which can use the full width.
 On short screens, the physical scenes' main controls move below the board to
@@ -225,7 +227,9 @@ in both directions. Each hot or cold bump is a product of
 `[(1+cos(2(x−a)/3))/2]⁹` and `[(1+cos(y−b))/2]⁴`. The two factors have equal
 curvature at their peaks, preserving the same local width in both directions.
 These functions have
-finite Fourier series. Each Fourier coefficient is evolved by its exact
+finite Fourier series. Their initial amplitudes are +1 and −0.5 model units,
+or +20 and −10 °C. The unequal amplitudes give a positive initial spatial mean,
+which diffusion preserves. Each Fourier coefficient is evolved by its exact
 exponential decay and the analytic convolution with its source. The static
 source has strength 0.7; each pulsing source has strength
 `0.7 sin(πt/2+φ)`, with four equally spaced phases. Each source ranges from
@@ -241,10 +245,10 @@ The wider domain is fixed independently of the viewport. The Fourier decay
 rates use the physical wave numbers `(2k/3, l)`, so diffusion remains isotropic.
 The view fits the domain with equal horizontal and vertical scale; resizing
 does not change the solution or stretch the cells.
-One model temperature unit is displayed as 20 °C, so only the legend and
-temperature readouts are rescaled. The color mapping keeps its existing model
-range of −1 to +1. Readouts are rounded to one decimal place and are not clamped
-to the color limits.
+One model temperature unit corresponds to 20 °C on the legend. The fixed color
+mapping spans model values −1 to +1 and uses very light gray (`#f2f2f2`) at zero.
+Temperatures outside this interval retain the endpoint colors, with inequality
+signs on the legend marking saturation. The scene has no minimum/maximum readout.
 
 The vortex adapts the constant-strain Gaussian model in
 `~/code/navier-stokes-blowup/src/models/gaussianVortex.ts`. It uses initial
@@ -319,7 +323,7 @@ The choreographed silent bundle was also checked in Chromium at those five
 sizes with captions enabled. Its equations fit without board scrolling, and
 the longer captions stay clear of the time slider and numerical readouts.
 The spoken words and punctuation were compared with the author's input using
-the script parser. All 21 model tests, lesson TypeScript and lint checks, and
+the script parser. All 22 model tests, lesson TypeScript and lint checks, and
 `lesson check` pass. Production-voice timing and human review of the teaching
 argument remain pending.
 
@@ -329,5 +333,5 @@ captions enabled. Pixel checks distinguish the faint full ODE curve from its
 bright prefix. The longer time controls, signed source markers, audio playback,
 seeking, and pause/resume also passed. The build has no overlapping-cue warnings.
 The wider heat scene passed checks in both browsers at all five sizes for
-square cells, the inset min/max label, source positions, Celsius values, and
+square cells, source positions, the Celsius legend, and
 caption clearance around the lower slider.

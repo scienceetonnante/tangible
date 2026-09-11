@@ -3,13 +3,6 @@ import type { SceneModule } from "@tangible/player";
 import { heatGrid, sourcePulse, DOMAIN_WIDTH, DOMAIN_HEIGHT, GRID_COLUMNS, GRID_ROWS, HEAT_DURATION, SOURCES, type Source } from "./heat-model.js";
 import { clamp, COLORS, controls, DESIGN_SIZE, dot, line, prepare, radios, scalar, choice } from "./shared.js";
 
-const CELSIUS_PER_UNIT = 20;
-
-function temperatureLabel(value: number): string {
-  const degrees = Math.round(value * CELSIUS_PER_UNIT * 10) / 10;
-  return `${degrees.toFixed(1)} °C`;
-}
-
 export const schema: Schema = {
   source: choice("none", ["none", "static", "pulsing"], "heat sources on the periodic domain"),
   time: scalar(0, 0, HEAT_DURATION, "elapsed diffusion time"),
@@ -17,7 +10,7 @@ export const schema: Schema = {
 
 /** Fixed, symmetric color mapping: saturation is explicitly marked on the legend. */
 export function heatColor(value: number): [number, number, number] {
-  const low = [62, 132, 218], middle = [22, 29, 41], high = [237, 107, 82];
+  const low = [62, 132, 218], middle = [242, 242, 242], high = [237, 107, 82];
   const end = value < 0 ? low : high, mix = clamp(Math.abs(value), 0, 1);
   return middle.map((v, i) => Math.round(v + (end[i]! - v) * mix)) as [number, number, number];
 }
@@ -29,10 +22,9 @@ export const scene: SceneModule = {
     const g = ctx.canvas.getContext("2d")!;
     const heatmap = document.createElement("canvas"); heatmap.width = GRID_COLUMNS; heatmap.height = GRID_ROWS;
     const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(GRID_COLUMNS, GRID_ROWS);
-    const ui = controls(ctx, "Temperature on a rectangle with opposite edges identified. Blue is cold and red is hot. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. Displayed temperatures are in degrees Celsius. The color scale is fixed between −20 and +20 degrees; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
+    const ui = controls(ctx, "Temperature on a rectangle with opposite edges identified. Blue is cold, very light gray is zero, and red is hot. The initial hot pulse peaks near +20 degrees Celsius and the cold pulse near −10. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. The color scale is fixed between −20 and +20 degrees Celsius; inequality signs on the legend indicate temperatures beyond it. Time can be moved in either direction.",
       radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]), "", HEAT_DURATION);
     ui.root.classList.add("ns-heat");
-    const reading = ui.root.querySelector<HTMLOutputElement>(".ns-reading")!;
     let key = "", min = 0, max = 0;
     return {
       render(state) {
@@ -68,9 +60,7 @@ export const scene: SceneModule = {
         g.fillText(max > 1 ? "≥20 °C" : "+20 °C", barX + 11, y + 10);
         g.fillText("0 °C", barX + 11, y + height / 2 + 4);
         g.fillText(min < -1 ? "≤−20 °C" : "−20 °C", barX + 11, y + height);
-        reading.style.left = `${x + 7}px`; reading.style.top = `${y + 7}px`; reading.style.maxWidth = `${width - 28}px`;
-        ui.render(state, `min = ${temperatureLabel(min)} · max = ${temperatureLabel(max)}`);
-        reading.title = max > 1 || min < -1 ? "Colors saturate outside [−20, 20] °C." : "";
+        ui.render(state);
       },
       handles: () => [],
       dispose: () => ui.dispose(),

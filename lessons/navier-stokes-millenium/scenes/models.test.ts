@@ -76,6 +76,12 @@ describe("Newtonian two-body motion", () => {
 });
 
 describe("periodic heat flow", () => {
+  it("starts with a +20 °C hot pulse and a weaker −10 °C cold pulse", () => {
+    expect(20 * temperatureAt(0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(20, 8);
+    expect(20 * temperatureAt(0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(-10, 8);
+    const initial = heatGrid(0, "none", 72, 48);
+    expect(initial.reduce((a, b) => a + b, 0) / initial.length).toBeCloseTo(0.5 * (48620 / 262144) * (70 / 256), 12);
+  });
   it.each<Source>(["none", "static", "pulsing"])("satisfies the forced PDE for %s", source => {
     const x = 0.43, y = 1.21, t = 1.3, h = 1e-3;
     const u = (a: number, b: number, time: number) => temperatureAt(a, b, time, source);
@@ -90,24 +96,27 @@ describe("periodic heat flow", () => {
   });
   it("obeys the unforced maximum principle and conserves the spatial mean", () => {
     const initial = heatGrid(0, "none", 72, 48), min = Math.min(...initial), max = Math.max(...initial);
+    const initialMean = initial.reduce((a, b) => a + b, 0) / initial.length;
     for (const time of [0.1, 1, 4, 12]) {
       const grid = heatGrid(time, "none", 72, 48);
       expect(Math.min(...grid)).toBeGreaterThanOrEqual(min - 1e-12);
       expect(Math.max(...grid)).toBeLessThanOrEqual(max + 1e-12);
-      expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(0, 12);
+      expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(initialMean, 12);
     }
   });
   it("includes the accumulating zero mode under positive heating", () => {
+    const initial = heatGrid(0, "none", 72, 48), initialMean = initial.reduce((a, b) => a + b, 0) / initial.length;
     const meanSource = 0.7 * (48620 / 262144) * (70 / 256), grid = heatGrid(10, "static", 72, 48);
-    expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(10 * meanSource, 12);
+    expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(initialMean + 10 * meanSource, 12);
   });
-  it("alternates heating and cooling without accumulating a spatial mean", () => {
+  it("alternates heating and cooling while preserving the initial spatial mean", () => {
+    const initial = heatGrid(0, "none", 72, 48), initialMean = initial.reduce((a, b) => a + b, 0) / initial.length;
     const [x, y] = SOURCES[0]!;
     expect(sourceAt(x!, y!, 1, "pulsing")).toBeCloseTo(0.7, 12);
     expect(sourceAt(x!, y!, 3, "pulsing")).toBeCloseTo(-0.7, 12);
     for (const time of [0.5, 1, 3, 12, HEAT_DURATION]) {
       const grid = heatGrid(time, "pulsing", 72, 48);
-      expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(0, 12);
+      expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(initialMean, 12);
     }
     for (const t of [3.3, HEAT_DURATION - 0.3]) {
       const h = 1e-3, u = (a: number, b: number, time: number) => temperatureAt(a, b, time, "pulsing");

@@ -13,7 +13,7 @@ function bumpCoefficients(order: number): number[] {
   return values;
 }
 const X_BUMP = bumpCoefficients(X_ORDER), Y_BUMP = bumpCoefficients(Y_ORDER);
-const INITIAL = [[0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 1], [0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, -1]];
+const INITIAL = [[0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 1], [0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, -0.5]];
 export const SOURCES = [[0.1 * DOMAIN_WIDTH, 0.3 * DOMAIN_HEIGHT], [0.6 * DOMAIN_WIDTH, 0.3 * DOMAIN_HEIGHT], [0.1 * DOMAIN_WIDTH, 0.8 * DOMAIN_HEIGHT], [0.6 * DOMAIN_WIDTH, 0.8 * DOMAIN_HEIGHT]];
 
 /** Exact convolution of exp(−λt) with a constant or sinusoidal source. */
