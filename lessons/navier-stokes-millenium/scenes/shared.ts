@@ -1,4 +1,4 @@
-import type { ParamSpec, PlainState, Schema } from "@tangible/core";
+import type { ParamSpec, PlainState } from "@tangible/core";
 import type { SceneContext } from "@tangible/player";
 
 export const COLORS = { background: "#090d13", ink: "#dce5ee", muted: "#8e9eaf", grid: "#25303d", blue: "#76b8f5", orange: "#f2ae7c" };
@@ -46,46 +46,25 @@ export function arrow(g: CanvasRenderingContext2D, x1: number, y1: number, x2: n
   line(g, x2, y2, x2 - head * Math.cos(angle + 0.45), y2 - head * Math.sin(angle + 0.45));
 }
 
-export function controls(ctx: SceneContext, schema: Schema, description: string, fields: string, actions = "") {
+export function controls(ctx: SceneContext, description: string, fields: string, actions = "") {
   const root = document.createElement("section"), style = document.createElement("style");
   root.className = "ns-scene";
-  root.innerHTML = `<div class="ns-fields">${fields}</div><div class="ns-time"><button data-action="play" aria-label="Play simulation">Play</button>${slider("time", "t", 0, 12, 0.001)}${actions}</div><output class="ns-reading" aria-live="off"></output>`;
+  root.innerHTML = `<div class="ns-fields">${fields}</div><div class="ns-time">${slider("time", "t", 0, 12, 0.001)}${actions}</div><output class="ns-reading" aria-live="off"></output>`;
   style.textContent = STYLE;
   const player = ctx.overlay.parentElement!, abort = new AbortController();
   player.classList.add("ns-player");
   ctx.overlay.append(style, root);
   ctx.canvas.setAttribute("role", "img"); ctx.canvas.setAttribute("aria-label", description);
-  const play = root.querySelector<HTMLButtonElement>('[data-action="play"]')!;
   const inputs = [...root.querySelectorAll<HTMLInputElement>("input[data-param]")];
   const outputs = [...root.querySelectorAll<HTMLOutputElement>("output[data-value]")];
-  let state: Readonly<PlainState> = Object.fromEntries(Object.entries(schema).map(([key, spec]) => [key, spec.default]));
-  let request = 0, start = 0, origin = 0, written = Number(state.time);
-  const stop = () => {
-    cancelAnimationFrame(request); request = 0; play.textContent = "Play"; play.setAttribute("aria-label", "Play simulation");
-  };
-  const animate = (now: number) => {
-    written = Math.min(12, origin + (now - start) / 1000);
-    ctx.write("time", written);
-    if (written >= 12) stop(); else request = requestAnimationFrame(animate);
-  };
-  play.addEventListener("click", () => {
-    if (request) { stop(); return; }
-    ctx.pause(); origin = Number(state.time) >= 12 ? 0 : Number(state.time); start = performance.now(); written = origin;
-    ctx.write("time", origin); play.textContent = "Pause"; play.setAttribute("aria-label", "Pause simulation");
-    request = requestAnimationFrame(animate);
-  }, { signal: abort.signal });
   root.addEventListener("input", event => {
     const input = event.target as HTMLInputElement, param = input.dataset.param;
     if (!param) return;
-    if (param === "time") stop();
     ctx.write(param, input.type === "radio" ? input.value : Number(input.value));
   }, { signal: abort.signal });
   return {
-    root, signal: abort.signal, stop,
+    root, signal: abort.signal,
     render(next: Readonly<PlainState>, reading = "") {
-      // A seek or an authored time change ends a learner-started simulation.
-      if (request && next.time !== written && next.time !== state.time) stop();
-      state = next;
       for (const input of inputs) {
         const value = next[input.dataset.param!]!;
         if (input.type === "radio") input.checked = input.value === value;
@@ -94,7 +73,7 @@ export function controls(ctx: SceneContext, schema: Schema, description: string,
       for (const output of outputs) output.textContent = Number(next[output.dataset.value!]).toFixed(output.dataset.value!.startsWith("angle") ? 0 : 2);
       root.querySelector<HTMLOutputElement>(".ns-reading")!.textContent = reading;
     },
-    dispose() { stop(); abort.abort(); root.remove(); style.remove(); player.classList.remove("ns-player"); },
+    dispose() { abort.abort(); root.remove(); style.remove(); player.classList.remove("ns-player"); },
   };
 }
 
@@ -103,6 +82,10 @@ const STYLE = `
 .ns-scene { font: 13px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .ns-fields { position: absolute; top: 12px; left: 4%; width: 64%; min-height: 60px; display: flex; align-items: center; gap: 20px; pointer-events: auto; }
 .ns-fields > * { flex: 1; min-width: 0; }
+.ns-ode .ns-fields { left: 71%; width: 26%; }
+.ns-ode .ns-initial { position: absolute; width: 64px; pointer-events: auto; }
+.ns-ode .ns-initial span { position: absolute; top: -23px; left: 0; right: 0; }
+.ns-ode .ns-initial input { width: 44px; margin: 0 auto; writing-mode: vertical-lr; direction: rtl; accent-color: #f2ae7c; }
 .ns-slider { display: block; min-width: 0; }
 .ns-slider span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ns-slider output { color: #8e9eaf; }

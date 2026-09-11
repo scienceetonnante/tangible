@@ -21,7 +21,7 @@ export const scene: SceneModule = {
     const g = ctx.canvas.getContext("2d")!, size = 96;
     const heatmap = document.createElement("canvas"); heatmap.width = size; heatmap.height = size;
     const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(size, size);
-    const ui = controls(ctx, schema, "Temperature on a square with opposite edges identified. Blue is cold and red is hot. Choose no source, a static source, or four pulsing sources. The scale is fixed between −1 and +1; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
+    const ui = controls(ctx, "Temperature on a square with opposite edges identified. Blue is cold and red is hot. Larger bright red dots mark the heat sources. Choose no source, a static source, or four pulsing sources. The scale is fixed between −1 and +1; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
       radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]));
     let key = "", min = 0, max = 0;
     return {
@@ -47,8 +47,11 @@ export const scene: SceneModule = {
         for (const edgeY of [y - 7, y + side + 7]) arrow(g, x + side * 0.4, edgeY, x + side * 0.6, edgeY, 4);
         for (const edgeX of [x - 7, x + side + 7]) arrow(g, edgeX, y + side * 0.6, edgeX, y + side * 0.4, 4);
         if (source !== "none") SOURCES.slice(0, source === "static" ? 1 : 4).forEach(([sx, sy], i) => {
-          g.globalAlpha = source === "static" ? 0.9 : 0.3 + 0.7 * (1 + Math.sin(Math.PI * time / 2 + i * Math.PI / 2)) / 2;
-          g.fillStyle = "#ffe5d0"; dot(g, x + sx! / TAU * side, y + sy! / TAU * side, 3); g.globalAlpha = 1;
+          const pulse = source === "static" ? 1 : (1 + Math.sin(Math.PI * time / 2 + i * Math.PI / 2)) / 2;
+          const px = x + sx! / TAU * side, py = y + sy! / TAU * side;
+          g.fillStyle = "#ff493d"; g.globalAlpha = 0.16 + 0.12 * pulse; dot(g, px, py, 10);
+          g.globalAlpha = 0.55 + 0.45 * pulse; dot(g, px, py, 6);
+          g.strokeStyle = "#ffd0c4"; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
         });
         const barX = x + side + 27;
         for (let i = 0; i < 100; i++) { g.fillStyle = `rgb(${heatColor(1 - i / 50).join(",")})`; g.fillRect(barX, y + i / 100 * side, 6, side / 100 + 1); }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blowupTime, odeValue, type Equation } from "./ode-model.js";
 import { collisionTime, gravityAt, MU, type InitialVelocities } from "./gravity-model.js";
+import { schema as gravitySchema } from "./gravity.js";
 import { DIFFUSIVITY, heatGrid, heatModes, sourceAt, temperatureAt, TAU, type Source } from "./heat-model.js";
 import { particleAt, tracerAt, vortexVelocity, widthSquared, type Vec3 } from "./vortex-model.js";
 
@@ -26,6 +27,18 @@ describe("ODE solutions and their maximal intervals", () => {
 
 const circular: InitialVelocities = { speed1: 0.5, angle1: 270, speed2: 0.5, angle2: 90 };
 describe("Newtonian two-body motion", () => {
+  it("starts with a noncircular orbit about a stationary center of mass", () => {
+    const p = Object.fromEntries(["speed1", "angle1", "speed2", "angle2"].map(key => [key, gravitySchema[key]!.default])) as unknown as InitialVelocities;
+    const radii: number[] = [];
+    for (const t of [0, 1, 2, 3, 6, 12]) {
+      const s = gravityAt(t, p);
+      expect(s.p1[0] + s.p2[0]).toBeCloseTo(0, 12);
+      expect(s.p1[1] + s.p2[1]).toBeCloseTo(0, 12);
+      expect(s.stopped).toBe(false);
+      radii.push(Math.hypot(...s.relative));
+    }
+    expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(0.5);
+  });
   it("matches a circular orbit, including a complete period", () => {
     for (const t of [0, 0.5, 3, 4 * Math.PI]) {
       const solution = gravityAt(t, circular);

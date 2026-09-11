@@ -2,6 +2,7 @@ import type { PlainState, Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
 import { streamlines, tracerAt, widthSquared, type Vec3 } from "./vortex-model.js";
 import { arrow, clamp, COLORS, controls, dot, layout, line, prepare, scalar, slider } from "./shared.js";
+import { drawInset, insetBounds } from "./inset.js";
 
 export const schema: Schema = {
   strain: scalar(0.6, 0, 1.2, "axial stretching rate s"),
@@ -15,7 +16,7 @@ export const scene: SceneModule = {
   schema,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
-    const ui = controls(ctx, schema, "A three-dimensional Gaussian vortex in an imposed strain. Blue curves show instantaneous flow direction. Orange particles follow the fluid. Pale rings mark the vortex core, not a material tube. Drag the view or focus it and use arrow keys to rotate. The stretching, viscosity, and time sliders provide keyboard controls.",
+    const ui = controls(ctx, "A three-dimensional Gaussian vortex in an imposed strain. Blue curves show instantaneous flow direction. Orange particles follow the fluid. Pale rings mark the vortex core, not a material tube. Lower insets show core radius and peak vorticity over time; dashed lines mark their limits when visible. Drag the view or focus it and use arrow keys to rotate. The stretching, viscosity, and time sliders provide keyboard controls.",
       slider("strain", "Stretching s", 0, 1.2) + slider("viscosity", "Viscosity ν", 0.01, 0.12, 0.001), '<button data-action="view">Reset view</button>');
     const reset = () => { ctx.write("yaw", 0.55); ctx.write("pitch", 0.32); };
     ui.root.querySelector('[data-action="view"]')!.addEventListener("click", reset, { signal: ui.signal });
@@ -59,6 +60,14 @@ export const scene: SceneModule = {
           g.globalAlpha = clamp(0.75 + point.depth / 12, 0.4, 1); g.fillStyle = COLORS.orange; dot(g, point.x, point.y, 2.2);
         }
         g.globalAlpha = 1;
+        const radii = Array.from({ length: 121 }, (_, i) => [i / 10, Math.sqrt(widthSquared(i / 10, p))] as const);
+        const vorticities = radii.map(([t, r]) => [t, 2 / (r * r)] as const);
+        drawInset(g, insetBounds(b, "left"), { label: "Core radius R", color: COLORS.blue, time, value: radius,
+          samples: radii, maximum: Math.ceil(Math.max(1, radii[120]![1]) * 1.1 * 5) / 5,
+          equilibrium: p.strain > 0 ? Math.sqrt(4 * p.viscosity / p.strain) : undefined });
+        drawInset(g, insetBounds(b, "right"), { label: "Vorticity ω(0)", color: COLORS.orange, time, value: 2 / (radius * radius),
+          samples: vorticities, maximum: Math.ceil(Math.max(2, vorticities[120]![1]) * 1.1),
+          equilibrium: p.strain > 0 ? p.strain / (2 * p.viscosity) : undefined });
         ui.render(state, `R = ${radius.toFixed(2)}   ω(0) = ${(2 / (radius * radius)).toFixed(2)}`);
       },
       handles: () => [{

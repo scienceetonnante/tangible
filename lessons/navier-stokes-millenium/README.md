@@ -14,8 +14,8 @@ pnpm exec node lessons/navier-stokes-millenium/review.mjs
 Open <http://127.0.0.1:4173>. The buttons above the player visit the introduction,
 ODEs, gravity, heat, and vortex, using the framework's actual scene switches.
 The equations are sample board items for reviewing the layout. They are not
-final narration cues. The simulation's Play button advances physical time;
-the player's lower playback controls advance the short review sequence.
+final narration cues. Each scene has a time slider, without a separate Play
+button. The player's lower playback controls advance the short review sequence.
 
 The review generator writes only inside the ignored `build/` directory. It
 does not synthesize a real voice or modify the author's script. Restart it after
@@ -39,29 +39,38 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 ## What to try
 
 - In the ODE view, compare the three right-hand sides, then move the initial
-  value through 1 for `x(x−1)`. Move time backwards after a blow-up. Drag the
-  graph to pan and use the mouse wheel to zoom. A focused graph also accepts
-  arrow keys, plus, minus, and Home.
-- In gravity, play the default circular orbit, then choose **At rest** and play
-  through collision. Drag either initial-velocity arrow, or change its speed
+  value through 1 for `x(x−1)`. The vertical x₀ slider sits beside the y-axis,
+  and the equation choices sit at the upper right (below the board on short
+  screens). Changing either x₀ or the equation resets time to zero. Panning
+  and zooming preserve the selected time. Move time backwards after a blow-up.
+  Drag the graph to pan and use the mouse wheel to zoom. A focused graph also
+  accepts arrow keys, plus, minus, and Home.
+- In gravity, move time through the default elliptical orbit, then choose
+  **At rest** and move time through collision. The default velocities are equal
+  and opposite, so the center of mass stays fixed. Drag either initial-velocity
+  arrow, or change its speed
   and angle with the sliders. The camera fits the trajectory already drawn;
   the small scale bar gives the current distance scale.
 - In heat, compare diffusion alone, a static source, and four pulsing sources.
   The hot region near the left edge continues on the right edge. The color
   scale stays fixed; the numerical extrema reveal temperatures above its red
-  saturation limit.
+  saturation limit. Larger bright red markers identify the positive heat
+  sources, and their brightness follows the pulses. These sources add heat;
+  they do not hold their locations at a prescribed temperature.
 - In the vortex, compare zero stretching with positive stretching. Change
   viscosity and move time both ways. Drag the view to rotate it, or focus the
-  canvas and use the arrow keys. Home resets the camera.
+  canvas and use the arrow keys. Home resets the camera. Lower-left and
+  lower-right inset charts show the core radius and peak vorticity over time.
+  Their axes stay fixed as time changes; dashed lines mark the limiting values
+  when those values lie within the plotted range.
 
-The scenes share one dark palette, a 16:9 player, the same control locations,
+The scenes share one dark palette, a 16:9 player, a common time-slider location,
 and a fixed equation board on the right. No scene draws its own title or board.
 On short screens, the main controls move below the board to give the drawing
-more height. This adaptation is shared by all four scenes.
+more height. The ODE initial-value slider remains beside its axis at all sizes.
 The physical controls have shared ownership. Camera controls have viewer
-ownership. Local simulation playback pauses narration and writes the `time`
-parameter; rendering itself uses only current parameter values. Leaving a
-scene disposes its listeners and animation request.
+ownership. Rendering uses only current parameter values; there is no independent
+simulation clock. Leaving a scene disposes its listeners.
 
 The canvases have accessible descriptions. Every scientific control also has
 a native HTML control, and camera interactions have keyboard equivalents. The
@@ -78,10 +87,12 @@ left for the author to edit.
 
 Gravity uses equal point masses, `G = m₁ = m₂ = 1`, and initial separation 2.
 The universal Kepler equation handles elliptical, parabolic, and hyperbolic
-motion. The center of mass translates with its initial velocity. Radial
+motion. The default speeds are 0.4, with directions 250° and 70°. Their sum is
+zero, so the center of mass stays at the origin while the separation varies.
+Editing the velocities independently can give the center of mass a velocity. Radial
 trajectories end at their first collision; relative transverse speeds below
 `10⁻¹²` are treated as zero to accommodate trigonometric roundoff. No force
-softening or continuation through collision is used. The force chart has a
+softening or continuation through collision is used. The lower-right Force inset has a
 fixed vertical range of 0 to 2, with an upward arrow for larger values and a
 numeric force readout. The colored disks are markers for point masses.
 
@@ -131,11 +142,11 @@ and vortex particle advection. Reversing evaluation order checks that heat and
 vortex states do not depend on previously displayed frames.
 
 Chromium and WebKit checks cover scene selection, repeated switches, keyboard
-camera controls, simulation play/pause, and backwards time changes. Both
+camera controls, ODE parameter resets, and backwards time changes. Both
 browsers were checked at 1280×800, 1024×768, 667×375, 844×390, and 896×414.
 Mouse dragging and wheel zoom passed in both browsers. A touch-enabled
-844×390 browser at device scale 2 also passed radio-button, time-slider, and
-standalone simulation playback checks. The full draft builds as a silent bundle.
+844×390 browser at device scale 2 also passed radio-button and time-slider
+checks. The full draft builds as a silent bundle.
 The board keeps identical bounds between scenes at each size. The sampled
 equations fit, and controls have 44-pixel touch targets without overlapping the
 board. Review screenshots are generated in `build/` and are not committed.

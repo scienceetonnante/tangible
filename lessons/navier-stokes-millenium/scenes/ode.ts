@@ -14,6 +14,7 @@ export const schema: Schema = {
 
 function graph(ctx: SceneContext, state: Readonly<PlainState>) {
   const box = layout(ctx), tMin = Number(state.panT), xMin = Number(state.panX);
+  box.left = Math.max(100, box.left + 40);
   const tSpan = 5 / Number(state.zoom), xSpan = 8 / Number(state.zoom);
   return { ...box, tMin, xMin, tSpan, xSpan,
     x: (t: number) => box.left + (t - tMin) / tSpan * (box.right - box.left),
@@ -29,8 +30,19 @@ export const scene: SceneModule = {
   schema,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
-    const ui = controls(ctx, schema, "Solutions of dx/dt = x, x², or x(x−1). Change x₀ and time with the sliders. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
+    const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
       radios("equation", "Differential equation", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 2), '<button data-action="view">Reset view</button>');
+    ui.root.classList.add("ns-ode");
+    const initial = ui.root.querySelector<HTMLInputElement>('[data-param="x0"]')!;
+    const initialControl = initial.closest<HTMLLabelElement>("label")!;
+    initialControl.classList.add("ns-initial");
+    initial.setAttribute("aria-orientation", "vertical");
+    ui.root.append(initialControl);
+    ui.root.addEventListener("input", event => {
+      const param = (event.target as HTMLInputElement).dataset.param;
+      if (param !== "x0" && param !== "equation") return;
+      ctx.pause(); ctx.write("time", 0);
+    }, { signal: ui.signal });
     let current: Readonly<PlainState> = {}, anchor = { x: 0, y: 0, t: 0, value: 0 };
     const reset = () => { ctx.write("panT", 0); ctx.write("panX", 0); ctx.write("zoom", 1); };
     ui.root.querySelector('[data-action="view"]')!.addEventListener("click", reset, { signal: ui.signal });
@@ -48,6 +60,11 @@ export const scene: SceneModule = {
       render(state) {
         current = state; prepare(ctx, g);
         const b = graph(ctx, state), equation = state.equation as Equation, x0 = Number(state.x0), time = Number(state.time);
+        // Match the slider's endpoints to x = 0 and x = 2 when they are in view.
+        const sliderHeight = clamp(b.y(0) - b.y(2) + 16, 44, b.bottom - b.top - 24);
+        initialControl.style.left = `${b.left - 86}px`;
+        initialControl.style.top = `${clamp(b.y(2) - 8, b.top + 24, b.bottom - sliderHeight + 8)}px`;
+        initial.style.height = `${sliderHeight}px`;
         g.strokeStyle = COLORS.grid; g.fillStyle = COLORS.muted;
         for (let t = Math.ceil(b.tMin / tickStep(b.tSpan)) * tickStep(b.tSpan); t <= b.tMin + b.tSpan; t += tickStep(b.tSpan)) {
           if (t < 0) continue;
@@ -72,7 +89,7 @@ export const scene: SceneModule = {
         }
         g.stroke(); g.fillStyle = COLORS.orange; dot(g, b.x(0), b.y(x0));
         const value = odeValue(equation, x0, time);
-        if (value !== null) { g.fillStyle = COLORS.blue; dot(g, b.x(time), b.y(value)); }
+        if (value !== null && time > 0) { g.fillStyle = COLORS.blue; dot(g, b.x(time), b.y(value)); }
         g.restore();
         ui.render(state, Number.isFinite(singular) ? `T = ${singular.toFixed(3)}${time >= singular ? " · The solution ends here." : ""}` : "");
       },
