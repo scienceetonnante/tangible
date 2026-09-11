@@ -1,9 +1,72 @@
-# Review the four scenes
+# Review the narrated choreography
 
-This lesson is at the scene-review stage. The four modules are registered in
-`lesson.yaml`, with the vortex selected for the introduction. The author's
-narration has not been choreographed. Its only edits repair the brackets around
-the third and fourth scene hints.
+The author's current script now has scene switches, parameter movements, board
+equations, and two silent exploration pauses. The spoken words and punctuation
+are preserved. Double-bracket hints remain beside the cues for review. The
+vortex radius hint now uses the model's actual diffusion coefficient, `4ν`.
+
+Build and review the complete lesson from the repository root:
+
+```bash
+pnpm lesson check --lesson lessons/navier-stokes-millenium
+pnpm lesson preview --silent --lesson lessons/navier-stokes-millenium
+```
+
+The silent preview lets you review the argument through captions without a voice
+download. Cue durations are provisional. Use `--offline` for a later pass with
+local narration, then retune against the production voice once the prose is
+stable. No production voice or assistant is configured yet.
+
+The five chapters make the following comparisons:
+
+- The introduction advances vortex time at maximum stretching and minimum
+  viscosity while the camera rotates. The board stays empty.
+- The ODE chapter draws exponential growth, varies `x₀` from 0.5 to 4 and back,
+  then compares quadratic blow-up with the threshold at 1. A silent pause invites
+  the learner to compare initial values below, at, and above that threshold.
+- Gravity compares an elliptical orbit, a circular orbit, escape, and collision
+  from rest. A silent pause allows exploration before the collision example.
+- Heat keeps the initial pattern still while periodic boundaries are explained,
+  then advances diffusion. It repeats diffusion alongside the maximum principle,
+  and compares a static source with four pulsing sources. Each source comparison
+  starts again from the same initial temperature field.
+- The final vortex chapter introduces the force terms, shows diffusion without
+  stretching, and then adds stretching. The radius and vorticity charts show the
+  approach to equilibrium. Viscosity is lowered before stretching is increased.
+  These sliders compare separate constant-parameter solutions. They do not
+  impose a time-dependent forcing history on one evolving fluid.
+
+The final feedback board is explicitly hypothetical. For the displayed model's
+normalization, `ωmax = 2/R²` gives `ωmax′ = sωmax − 2νωmax²`. Substituting
+`s = cωmax` gives the quadratic ODE `ωmax′ = (c − 2ν)ωmax²`, which blows up
+for `c > 2ν` and positive initial vorticity. The scene stays on the finite,
+constant-strain comparison while these equations are shown. A separate
+interactive feedback model has not been implemented.
+
+## Questions about the argument for a later narration pass
+
+The transition from the scalar feedback model to the Millennium problem needs
+care. A prescribed feedback law does not establish a singularity with the
+initial data, forces, and spatial conditions required by the
+[official problem statement](https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf).
+The present Gaussian vortex has infinite whole-space energy and is not spatially
+periodic. It illustrates a mechanism, rather than a solution to that problem.
+The spoken claims about an actual construction should be connected to the
+specific proposed proof before they are finalized.
+
+With sources, the heat equation need not remain within its initial temperature
+range. The board instead shows the estimate
+`‖T(t)‖∞ ≤ ‖T₀‖∞ + ∫₀ᵗ ‖S(τ)‖∞ dτ` on the periodic domain. This excludes
+finite-time blow-up when the integral is finite, while allowing temperature to
+grow without bound as time tends to infinity. There is currently one initial
+temperature pattern; the reference to other initial conditions is an argument
+from the maximum principle, not an interactive comparison.
+
+The opening claim about an OpenAI proposal still needs its source. The
+reference to a chat box also anticipates an assistant that is not yet configured.
+Both remain unchanged in the spoken draft.
+
+## Review the four scenes independently
 
 Run the separate, silent review from the repository root:
 
@@ -13,8 +76,8 @@ pnpm exec node lessons/navier-stokes-millenium/review.mjs
 
 Open <http://127.0.0.1:4173>. The buttons above the player visit the introduction,
 ODEs, gravity, heat, and vortex, using the framework's actual scene switches.
-The equations are sample board items for reviewing the layout. They are not
-final narration cues. Each scene has a time slider, without a separate Play
+The equations in this separate review are sample board items for checking the
+layout; the complete choreography is in `script.md`. Each scene has a time slider, without a separate Play
 button. The player's lower playback controls advance the short review sequence.
 
 The review generator writes only inside the ignored `build/` directory. It
@@ -66,6 +129,8 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 
 The scenes share one dark palette, a 16:9 player, a common time-slider location,
 and a fixed equation board on the right. No scene draws its own title or board.
+The numerical readout sits above the time slider. The drawing reserves space
+for both controls and up to three caption lines, which can use the full width.
 On short screens, the main controls move below the board to give the drawing
 more height. The ODE initial-value slider remains beside its axis at all sizes.
 The physical controls have shared ownership. Camera controls have viewer
@@ -80,10 +145,10 @@ table. The player asks phone visitors to use landscape orientation.
 ## Mathematical scope
 
 The ODE solutions are evaluated analytically, with nonnegative initial values
-between 0 and 2. The positive branches stop at their first singularity. The
+between 0 and 4. The positive branches stop at their first singularity. The
 solution for `x(x−1)` is `x₀/[x₀+(1−x₀)eᵗ]`; the equilibria at 0 and 1 remain
-exact. The draft's reference to “above alpha” appears to mean “above 1” and is
-left for the author to edit.
+exact. The script demonstrates strictly positive initial values except for
+the explicit zero solution of the quadratic equation.
 
 Gravity uses equal point masses, `G = m₁ = m₂ = 1`, and initial separation 2.
 The universal Kepler equation handles elliptical, parabolic, and hyperbolic
@@ -123,9 +188,6 @@ the Gaussian core radius within a fixed axial crop; they are not material
 loops. The projection is orthographic, with camera rotation performed on the
 three-dimensional coordinates before drawing to the canvas.
 
-The script's introductory claim about a proposed solution still needs its
-source and a separate factual review before final narration.
-
 ## Validation
 
 ```bash
@@ -150,5 +212,10 @@ checks. The full draft builds as a silent bundle.
 The board keeps identical bounds between scenes at each size. The sampled
 equations fit, and controls have 44-pixel touch targets without overlapping the
 board. Review screenshots are generated in `build/` and are not committed.
-Final captions and equations must be reviewed again when the narration is
-choreographed.
+The choreographed silent bundle was also checked in Chromium at those five
+sizes with captions enabled. Its equations fit without board scrolling, and
+the longer captions stay clear of the time slider and numerical readouts.
+The spoken words and punctuation were compared with the author's input using
+the script parser. All 18 model tests, lesson TypeScript and lint checks, and
+`lesson check` pass. Production-voice timing and human review of the teaching
+argument remain pending.

@@ -5,7 +5,7 @@ import { clamp, COLORS, controls, dot, layout, line, prepare, radios, scalar, ch
 
 export const schema: Schema = {
   equation: choice("linear", ["linear", "quadratic", "threshold"], "right-hand side of dx/dt"),
-  x0: scalar(0.7, 0, 2, "initial value x₀"),
+  x0: scalar(0.7, 0, 4, "initial value x₀"),
   time: scalar(2, 0, 12, "time through which the solution is drawn"),
   panT: scalar(0, -12, 12, "horizontal graph offset", "viewer"),
   panX: scalar(0, -40, 40, "vertical graph offset", "viewer"),
@@ -31,7 +31,7 @@ export const scene: SceneModule = {
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
-      radios("equation", "Differential equation", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 2), '<button data-action="view">Reset view</button>');
+      radios("equation", "Differential equation", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 4), '<button data-action="view">Reset view</button>');
     ui.root.classList.add("ns-ode");
     const initial = ui.root.querySelector<HTMLInputElement>('[data-param="x0"]')!;
     const initialControl = initial.closest<HTMLLabelElement>("label")!;
@@ -60,10 +60,10 @@ export const scene: SceneModule = {
       render(state) {
         current = state; prepare(ctx, g);
         const b = graph(ctx, state), equation = state.equation as Equation, x0 = Number(state.x0), time = Number(state.time);
-        // Match the slider's endpoints to x = 0 and x = 2 when they are in view.
-        const sliderHeight = clamp(b.y(0) - b.y(2) + 16, 44, b.bottom - b.top - 24);
+        // Match the slider's endpoints to x = 0 and x = 4 when they are in view.
+        const sliderHeight = clamp(b.y(0) - b.y(4) + 16, 44, b.bottom - b.top - 24);
         initialControl.style.left = `${b.left - 86}px`;
-        initialControl.style.top = `${clamp(b.y(2) - 8, b.top + 24, b.bottom - sliderHeight + 8)}px`;
+        initialControl.style.top = `${clamp(b.y(4) - 8, b.top + 24, b.bottom - sliderHeight + 8)}px`;
         initial.style.height = `${sliderHeight}px`;
         g.strokeStyle = COLORS.grid; g.fillStyle = COLORS.muted;
         for (let t = Math.ceil(b.tMin / tickStep(b.tSpan)) * tickStep(b.tSpan); t <= b.tMin + b.tSpan; t += tickStep(b.tSpan)) {

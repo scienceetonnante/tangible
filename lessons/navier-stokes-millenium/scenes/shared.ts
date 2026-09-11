@@ -21,7 +21,7 @@ export function layout(ctx: SceneContext) {
   const { width, height } = ctx.viewport();
   const scale = width / (ctx.canvas.getBoundingClientRect().width || width);
   const w = width / scale, h = height / scale;
-  return { width: w, height: h, left: w * 0.065, right: w * 0.665, top: h < 420 ? 22 : 84, bottom: h - 164, scale };
+  return { width: w, height: h, left: w * 0.065, right: w * 0.665, top: h < 420 ? 22 : 84, bottom: h - 220, scale };
 }
 export type Layout = ReturnType<typeof layout>;
 export function prepare(ctx: SceneContext, g: CanvasRenderingContext2D): Layout {
@@ -93,19 +93,19 @@ const STYLE = `
 .ns-scene fieldset { display: flex; align-items: center; border: 0; padding: 0; margin: 0; gap: 12px; }
 .ns-scene fieldset label { display: flex; align-items: center; min-height: 44px; min-width: 44px; gap: 5px; cursor: pointer; white-space: nowrap; }
 .ns-scene fieldset input { accent-color: #76b8f5; margin: 0; }
-.ns-time { position: absolute; left: 4%; width: 64%; bottom: 96px; display: flex; gap: 14px; align-items: center; pointer-events: auto; }
+.ns-time { position: absolute; left: 4%; width: 64%; bottom: 126px; display: flex; gap: 14px; align-items: center; pointer-events: auto; }
 .ns-time .ns-slider { flex: 1; display: flex; align-items: center; gap: 12px; }
 .ns-time .ns-slider span { min-width: 60px; }
 .ns-time .ns-slider input { flex: 1; min-width: 0; }
 .ns-scene button { min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 1px solid #354250; border-radius: 4px; color: #dce5ee; font: inherit; cursor: pointer; }
 .ns-scene button:hover { background: #182330; }
 .ns-scene :focus-visible { outline: 2px solid #f2ae7c; outline-offset: 3px; }
-.ns-reading { position: absolute; left: 4%; width: 64%; bottom: 76px; color: #8e9eaf; font-size: 12px; }
+.ns-reading { position: absolute; left: 4%; width: 64%; bottom: 174px; color: #8e9eaf; font-size: 12px; }
 .ns-player .xv-board { top: 84px; right: 3%; width: 26%; height: calc(100% - 200px); padding: 0 4px; color: #dce5ee; font-size: clamp(14px, 1.65vw, 21px); }
 .ns-player .xv-board-inner { gap: 22px; }
 .ns-player .xv-board .katex { font-size: 1em; }
 .ns-player .xv-hl { background: #4c3b26; }
-.ns-player .xv-captions { color: #dce5ee; text-shadow: none; font-size: 14px; bottom: 54px; }
+.ns-player .xv-captions { color: #dce5ee; text-shadow: none; font-size: 14px; right: 3%; bottom: 54px; }
 .ns-player .xv-chrome { color: #dce5ee; background: #121923; }
 .ns-player .xv-chrome button { color: #dce5ee; }
 .ns-player .xv-elapsed { color: #a9b8c8; }
