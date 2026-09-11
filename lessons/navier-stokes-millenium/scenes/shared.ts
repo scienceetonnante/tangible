@@ -129,16 +129,16 @@ const STYLE = `
 .ns-ode .ns-time .ns-slider { display: block; }
 .ns-ode .ns-time .ns-slider span { position: absolute; left: -22px; top: 13px; min-width: 0; }
 .ns-ode .ns-slider output { display: none; }
-.ns-ode .ns-slider input { appearance: none; background: transparent; border: 0; padding: 0; color: #76b8f5; cursor: pointer; }
+.ns-time input, .ns-ode .ns-initial input { appearance: none; background: transparent; border: 0; padding: 0; color: #76b8f5; cursor: pointer; }
 .ns-ode .ns-initial input { color: #f2ae7c; }
-.ns-ode .ns-slider input::-webkit-slider-runnable-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
-.ns-ode .ns-slider input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: currentColor; }
+.ns-time input::-webkit-slider-runnable-track, .ns-ode .ns-initial input::-webkit-slider-runnable-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
+.ns-time input::-webkit-slider-thumb, .ns-ode .ns-initial input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: currentColor; }
 .ns-ode .ns-initial input::-webkit-slider-runnable-track { width: 2px; height: 100%; }
 .ns-ode .ns-initial input::-webkit-slider-thumb { margin: 0 0 0 -6px; }
-.ns-ode .ns-slider input::-moz-range-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
-.ns-ode .ns-slider input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
+.ns-time input::-moz-range-track, .ns-ode .ns-initial input::-moz-range-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
+.ns-time input::-moz-range-thumb, .ns-ode .ns-initial input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
 .ns-ode .ns-initial input::-moz-range-track { width: 2px; height: 100%; }
-.ns-ode .ns-slider input::-moz-range-progress { background: transparent; }
+.ns-time input::-moz-range-progress, .ns-ode .ns-initial input::-moz-range-progress { background: transparent; }
 .ns-heat .ns-reading { width: max-content; bottom: auto; padding: 3px 6px; border-radius: 3px; background: #090d13d9; color: #dce5ee; }
 .ns-heat .ns-time { bottom: 112px; }
 `;

@@ -162,6 +162,8 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 
 The scenes share one dark palette, a 16:9 player, a time slider near the bottom,
 and a fixed equation board on the right. No scene draws its own title or board.
+Every scene's time slider uses a 2-pixel line and a 14-pixel round blue thumb,
+with a 44-pixel-tall input area for touch interaction.
 The vortex readout sits above its time slider. Heat extrema sit inside the
 field's upper-left corner; the ODE blow-up time follows its dashed line in the
 chart. The drawing reserves space
