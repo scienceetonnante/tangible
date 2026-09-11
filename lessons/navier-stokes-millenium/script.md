@@ -31,7 +31,7 @@ But now consider setting their initial velocity to zero. Then the two masses wil
 The existence of singularities in Newtonian gravity does not prove Newton's equation are useless. It just illustrates they have a mathematical instabilities, and these instability corresponds to situation where physical assumptions gets invalid. Here, we know real masses are not point particles, so in real life we don't reach collision singularity.
 
 
-[[SCENE 3 : 2D heat equation with periodic boundary conditions. Blue and red on a 2D grid. Diffusion. A radio button to switch between different kind of sources (no source, a static hot source, a set of 4 pulsing sources)
+[[SCENE 3 : 2D heat equation with periodic boundary conditions. Blue and red on a 2D grid. Diffusion. A radio button to switch between different kind of sources (no source, a static hot source, a set of 4 pulsing sources)]]
 
 Let's now consider something more complicated : a partial differential equation. One of the simplest one is the heat equation. We have a temperature for every point in space, and the temperature evolves over time following this equation.
 When we consider PDEs, we not only have to specify the initial condition, at t=0, but the boundary conditions : what happens on the spatial boundary of the domain.
@@ -42,7 +42,7 @@ Here I set up a certain initial condition, and we can see how the temperature ev
 To make things more interesting, we could add heat sources. In practice, it means that the equation gets a second term on the right hand side, S(x,t), which represents sources that can act wherever and whenever. Now the question becomes : can we imagine a certain way of distributing the sources so that we get a blow-up. Once again, we can prove the answer is no. If you keep regular sources, meaning they themselves don't reach infinity in finite time, the temperature will never blow-up. No matter how strong the sources are.
 
 
-SCENE 4 : vortex stretching in a 3D fluid
+[[SCENE 4 : vortex stretching in a 3D fluid]]
 
 Now let's turn to the famous Navier-Stokes equation. This equation is the translation to fluids of the famous Newton principle, saying that velocity evolves because of forces. In the case of a piece of fluid, several forces can be considered. Pressure, which puts the fluid in motion. Viscosity, which is microscopic friction that tends to even the fluid velocity. Gravity. Or any other force you might think of.
 

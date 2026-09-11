@@ -1,0 +1,13 @@
+id: navier-stokes-millenium
+title: Singularities and the Navier–Stokes equations
+promise: Explore finite-time singularities through differential equations, gravity, heat, and vortex stretching.
+scenes:
+  ode: ./scenes/ode.ts
+  gravity: ./scenes/gravity.ts
+  heat: ./scenes/heat.ts
+  vortex: ./scenes/vortex.ts
+initialScene: vortex
+defaults:
+  anticipation: -0.2
+  ease: inOutCubic
+  transition: 1.0

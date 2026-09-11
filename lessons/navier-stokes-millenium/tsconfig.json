@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@tangible/core": ["../../packages/core/dist/index.d.ts"],
+      "@tangible/player": ["../../packages/player/dist/index.d.ts"]
+    }
+  },
+  "include": ["scenes/**/*.ts"]
+}

@@ -1,0 +1,75 @@
+import type { PlainState, Schema } from "@tangible/core";
+import type { SceneModule } from "@tangible/player";
+import { streamlines, tracerAt, widthSquared, type Vec3 } from "./vortex-model.js";
+import { arrow, clamp, COLORS, controls, dot, layout, line, prepare, scalar, slider } from "./shared.js";
+
+export const schema: Schema = {
+  strain: scalar(0.6, 0, 1.2, "axial stretching rate s"),
+  viscosity: scalar(0.04, 0.01, 0.12, "kinematic viscosity ν"),
+  time: scalar(0, 0, 12, "elapsed vortex time"),
+  yaw: scalar(0.55, -Math.PI, Math.PI, "camera azimuth", "viewer"),
+  pitch: scalar(0.32, -1.2, 1.2, "camera elevation", "viewer"),
+};
+
+export const scene: SceneModule = {
+  schema,
+  create(ctx) {
+    const g = ctx.canvas.getContext("2d")!;
+    const ui = controls(ctx, schema, "A three-dimensional Gaussian vortex in an imposed strain. Blue curves show instantaneous flow direction. Orange particles follow the fluid. Pale rings mark the vortex core, not a material tube. Drag the view or focus it and use arrow keys to rotate. The stretching, viscosity, and time sliders provide keyboard controls.",
+      slider("strain", "Stretching s", 0, 1.2) + slider("viscosity", "Viscosity ν", 0.01, 0.12, 0.001), '<button data-action="view">Reset view</button>');
+    const reset = () => { ctx.write("yaw", 0.55); ctx.write("pitch", 0.32); };
+    ui.root.querySelector('[data-action="view"]')!.addEventListener("click", reset, { signal: ui.signal });
+    let state: Readonly<PlainState> = {}, anchor = { x: 0, y: 0, yaw: 0, pitch: 0 }, key = "";
+    let curves: Vec3[][] = [], particles: Vec3[] = [];
+    ctx.canvas.tabIndex = 0;
+    ctx.canvas.addEventListener("keydown", event => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); }
+      if (event.key === "Home") reset();
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") ctx.write("yaw", wrap(Number(state.yaw) + (event.key === "ArrowLeft" ? -0.12 : 0.12)));
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") ctx.write("pitch", clamp(Number(state.pitch) + (event.key === "ArrowDown" ? -0.1 : 0.1), -1.2, 1.2));
+    }, { signal: ui.signal });
+    return {
+      render(next) {
+        state = next;
+        const b = prepare(ctx, g), time = Number(state.time), p = { strain: Number(state.strain), viscosity: Number(state.viscosity) };
+        const nextKey = `${time}:${p.strain}:${p.viscosity}`;
+        if (key !== nextKey) { curves = streamlines(time, p); particles = Array.from({ length: 72 }, (_, i) => tracerAt(i, time, p)); key = nextKey; }
+        const yaw = Number(state.yaw), pitch = Number(state.pitch), scale = Math.min((b.right - b.left) / 6.3, (b.bottom - b.top) / 6.2);
+        const project = ([x, y, z]: Vec3) => {
+          const horizontal = x * Math.cos(yaw) - y * Math.sin(yaw), depth = x * Math.sin(yaw) + y * Math.cos(yaw);
+          return { x: (b.left + b.right) / 2 + horizontal * scale, y: (b.top + b.bottom) / 2 - (z * Math.cos(pitch) - depth * Math.sin(pitch)) * scale,
+            depth: z * Math.sin(pitch) + depth * Math.cos(pitch) };
+        };
+        const radius = Math.sqrt(widthSquared(time, p));
+        const segments: { a: ReturnType<typeof project>; b: ReturnType<typeof project>; color: string; alpha: number }[] = [];
+        for (const curve of curves) for (let i = 1; i < curve.length; i++) segments.push({ a: project(curve[i - 1]!), b: project(curve[i]!), color: COLORS.blue, alpha: 0.4 });
+        for (const z of [-2, -1, 0, 1, 2]) for (let i = 0; i < 80; i++) {
+          const point = (angle: number): Vec3 => [radius * Math.cos(angle), radius * Math.sin(angle), z];
+          segments.push({ a: project(point(i * Math.PI / 40)), b: project(point((i + 1) * Math.PI / 40)), color: COLORS.ink, alpha: z === 0 ? 0.7 : 0.25 });
+        }
+        segments.sort((a, b) => (a.a.depth + a.b.depth) - (b.a.depth + b.b.depth));
+        g.lineWidth = 1;
+        for (const segment of segments) { g.strokeStyle = segment.color; g.globalAlpha = segment.alpha; line(g, segment.a.x, segment.a.y, segment.b.x, segment.b.y); }
+        g.globalAlpha = 0.65; g.strokeStyle = COLORS.blue;
+        for (const curve of curves.filter((_, i) => i % 3 === 0)) {
+          if (curve.length < 24) continue;
+          const a = project(curve[20]!), b = project(curve[23]!); arrow(g, a.x, a.y, b.x, b.y, 4);
+        }
+        for (const point of particles.map(project).sort((a, b) => a.depth - b.depth)) {
+          g.globalAlpha = clamp(0.75 + point.depth / 12, 0.4, 1); g.fillStyle = COLORS.orange; dot(g, point.x, point.y, 2.2);
+        }
+        g.globalAlpha = 1;
+        ui.render(state, `R = ${radius.toFixed(2)}   ω(0) = ${(2 / (radius * radius)).toFixed(2)}`);
+      },
+      handles: () => [{
+        id: "camera", params: ["yaw", "pitch"],
+        hitTest(x, y) { const b = layout(ctx); return x / b.scale >= b.left && x / b.scale <= b.right && y / b.scale >= b.top && y / b.scale <= b.bottom; },
+        onDown(x, y, state) { anchor = { x, y, yaw: Number(state.yaw), pitch: Number(state.pitch) }; },
+        onDrag(x, y) { const b = layout(ctx); return { yaw: wrap(anchor.yaw + (x - anchor.x) / b.scale * 0.01), pitch: clamp(anchor.pitch + (y - anchor.y) / b.scale * 0.01, -1.2, 1.2) }; },
+      }],
+      dispose: () => ui.dispose(),
+    };
+  },
+};
+
+function wrap(angle: number) { const turn = 2 * Math.PI; return ((angle + Math.PI) % turn + turn) % turn - Math.PI; }
