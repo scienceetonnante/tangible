@@ -1,6 +1,12 @@
 id: navier-stokes-millenium
 title: Singularities and the Navier–Stokes equations
 promise: Explore finite-time singularities through differential equations, gravity, heat, and vortex stretching.
+tags:
+  - mathematics
+  - physics
+  - fluid-dynamics
+  - navier-stokes
+  - differential-equations
 scenes:
   ode: ./scenes/ode.ts
   gravity: ./scenes/gravity.ts
@@ -13,3 +19,50 @@ defaults:
   anticipation: -0.2
   ease: inOutCubic
   transition: 1.0
+deployment:
+  provider: huggingface
+  space: dlouapre/tangible-navier-stokes
+tts:
+  provider: hf-endpoint
+  voice: david_v1
+assistant:
+  provider: huggingface
+  model: google/gemma-4-31B-it:cerebras
+  context: assistant.md
+  startOpen: true
+  limits:
+    request:
+      bodyBytes: 65536
+      questionCharacters: 1000
+      historyTurns: 8
+      positionCharacters: 2000
+    response:
+      outputTokens: 4096
+      beats: 2
+      beatCharacters: 600
+      answerCharacters: 2000
+      transitionSeconds: 2
+    rate:
+      browserRequestsPerTenMinutes: 12
+      ipRequestsPerTenMinutes: 100
+      globalRequestsPerHour: 1000
+      globalRequestsPerDay: 5000
+      concurrentProviderCalls: 8
+    queue:
+      maxPendingRequests: 30
+      waitTimeoutSeconds: 30
+    providerTimeoutSeconds: 45
+  commandable:
+    - ode.equation
+    - ode.x0
+    - ode.time
+    - gravity.speed1
+    - gravity.angle1
+    - gravity.speed2
+    - gravity.angle2
+    - gravity.time
+    - heat.source
+    - heat.time
+    - vortex.strain
+    - vortex.viscosity
+    - vortex.time
