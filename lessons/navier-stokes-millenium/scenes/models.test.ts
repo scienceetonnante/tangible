@@ -76,11 +76,19 @@ describe("Newtonian two-body motion", () => {
 });
 
 describe("periodic heat flow", () => {
-  it("starts with a +20 °C hot pulse and a weaker −10 °C cold pulse", () => {
-    expect(20 * temperatureAt(0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(20, 8);
-    expect(20 * temperatureAt(0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(-10, 8);
+  it("starts with two +20 °C hot patches and a weaker −10 °C cold patch", () => {
+    expect(20 * temperatureAt(0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(20, 2);
+    expect(20 * temperatureAt(0.56 * DOMAIN_WIDTH, 0.2 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(20, 2);
+    expect(20 * temperatureAt(0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, 0, "none")).toBeCloseTo(-10, 2);
     const initial = heatGrid(0, "none", 72, 48);
-    expect(initial.reduce((a, b) => a + b, 0) / initial.length).toBeCloseTo(0.5 * (48620 / 262144) * (70 / 256), 12);
+    expect(initial.reduce((a, b) => a + b, 0) / initial.length).toBeCloseTo(1.5 * (70 / 256) * (6 / 16), 12);
+  });
+  it("keeps the initial patches beyond half their peak magnitude 0.9 units from the center", () => {
+    for (const [dx, dy] of [[0.9, 0], [0, 0.9]]) {
+      expect(20 * temperatureAt(0.08 * DOMAIN_WIDTH + dx!, 0.38 * DOMAIN_HEIGHT + dy!, 0, "none")).toBeGreaterThan(10);
+      expect(20 * temperatureAt(0.56 * DOMAIN_WIDTH + dx!, 0.2 * DOMAIN_HEIGHT + dy!, 0, "none")).toBeGreaterThan(10);
+      expect(20 * temperatureAt(0.62 * DOMAIN_WIDTH + dx!, 0.7 * DOMAIN_HEIGHT + dy!, 0, "none")).toBeLessThan(-5);
+    }
   });
   it.each<Source>(["none", "static", "pulsing"])("satisfies the forced PDE for %s", source => {
     const x = 0.43, y = 1.21, t = 1.3, h = 1e-3;

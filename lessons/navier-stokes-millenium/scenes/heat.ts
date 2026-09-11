@@ -22,7 +22,7 @@ export const scene: SceneModule = {
     const g = ctx.canvas.getContext("2d")!;
     const heatmap = document.createElement("canvas"); heatmap.width = GRID_COLUMNS; heatmap.height = GRID_ROWS;
     const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(GRID_COLUMNS, GRID_ROWS);
-    const ui = controls(ctx, "Temperature on a rectangle with opposite edges identified. Blue is cold, very light gray is zero, and red is hot. The initial hot pulse peaks near +20 degrees Celsius and the cold pulse near −10. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. The color scale is fixed between −20 and +20 degrees Celsius; inequality signs on the legend indicate temperatures beyond it. Time can be moved in either direction.",
+    const ui = controls(ctx, "Temperature on a rectangle with opposite edges identified. Blue is cold, very light gray is zero, and red is hot. Two broad initial hot patches, near the left edge and in the upper right, peak near +20 degrees Celsius. A broad cold patch below them peaks near −10. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. The color scale is fixed between −20 and +20 degrees Celsius; inequality signs on the legend indicate temperatures beyond it. Time can be moved in either direction.",
       radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]), "", HEAT_DURATION);
     ui.root.classList.add("ns-heat");
     let key = "", min = 0, max = 0;

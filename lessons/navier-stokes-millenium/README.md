@@ -151,8 +151,9 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   edge arrows. The hot region near the left edge continues on the right edge.
   The time slider sits lower to allow a taller field. The color scale stays
   fixed from −20 to +20 °C, with very light gray at zero, deep blue for cold,
-  and dark red for hot. The initial cold pulse reaches about −10 °C while the hot
-  pulse reaches about +20 °C. There is no minimum/maximum readout. Inequality
+  and dark red for hot. The initial field has two broad hot patches, near the
+  left edge and in the upper right, reaching about +20 °C. A broad cold patch
+  below them reaches about −10 °C. There is no minimum/maximum readout. Inequality
   signs on the legend indicate when temperatures exceed the color limits.
   Red plus markers add heat and blue minus markers remove
   it. Their brightness follows the absolute source strength. These sources
@@ -223,12 +224,13 @@ before the orbit resumes. Displayed fractions use `\cfrac` throughout the lesson
 On short screens, stacked equations use tighter spacing to fit these fractions.
 
 Heat evolves on `[0,3π) × [0,2π)` with diffusivity 0.18 and periodic boundaries
-in both directions. Each hot or cold bump is a product of
-`[(1+cos(2(x−a)/3))/2]⁹` and `[(1+cos(y−b))/2]⁴`. The two factors have equal
-curvature at their peaks, preserving the same local width in both directions.
-These functions have
-finite Fourier series. Their initial amplitudes are +1 and −0.5 model units,
-or +20 and −10 °C. The unequal amplitudes give a positive initial spatial mean,
+in both directions. Each initial patch is a product of
+`[(1+cos(2(x−a)/3))/2]⁴` and `[(1+cos(y−b))/2]²`. These patches are about
+40–50% wider than the source profiles, which use powers 9 and 4 respectively.
+The source profiles have equal peak curvature in both directions.
+All these functions have finite Fourier series. The two hot patches have
+amplitude +1 each and the cold patch has amplitude −0.5 model units,
+or +20 and −10 °C. Their combined amplitudes give a positive initial spatial mean,
 which diffusion preserves. Each Fourier coefficient is evolved by its exact
 exponential decay and the analytic convolution with its source. The static
 source has strength 0.7; each pulsing source has strength
@@ -323,7 +325,7 @@ The choreographed silent bundle was also checked in Chromium at those five
 sizes with captions enabled. Its equations fit without board scrolling, and
 the longer captions stay clear of the time slider and numerical readouts.
 The spoken words and punctuation were compared with the author's input using
-the script parser. All 22 model tests, lesson TypeScript and lint checks, and
+the script parser. All 23 model tests, lesson TypeScript and lint checks, and
 `lesson check` pass. Production-voice timing and human review of the teaching
 argument remain pending.
 

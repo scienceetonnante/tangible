@@ -5,7 +5,7 @@ export const HEAT_DURATION = 36;
 export const DOMAIN_WIDTH = 3 * Math.PI, DOMAIN_HEIGHT = TAU;
 export const GRID_COLUMNS = 144, GRID_ROWS = 96;
 const X_FREQUENCY = TAU / DOMAIN_WIDTH;
-// Equal peak curvature keeps the bumps' local width equal in x and y.
+// Equal peak curvature keeps the source profiles' local width equal in x and y.
 const X_ORDER = 9, Y_ORDER = 4, X_MODES = 2 * X_ORDER + 1, Y_MODES = 2 * Y_ORDER + 1;
 function bumpCoefficients(order: number): number[] {
   const values = [2 ** (-2 * order)];
@@ -13,7 +13,13 @@ function bumpCoefficients(order: number): number[] {
   return values;
 }
 const X_BUMP = bumpCoefficients(X_ORDER), Y_BUMP = bumpCoefficients(Y_ORDER);
-const INITIAL = [[0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 1], [0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, -0.5]];
+const INITIAL_X_ORDER = 4, INITIAL_Y_ORDER = 2;
+const INITIAL_X_BUMP = bumpCoefficients(INITIAL_X_ORDER), INITIAL_Y_BUMP = bumpCoefficients(INITIAL_Y_ORDER);
+const INITIAL = [
+  [0.08 * DOMAIN_WIDTH, 0.38 * DOMAIN_HEIGHT, 1],
+  [0.56 * DOMAIN_WIDTH, 0.2 * DOMAIN_HEIGHT, 1],
+  [0.62 * DOMAIN_WIDTH, 0.7 * DOMAIN_HEIGHT, -0.5],
+];
 export const SOURCES = [[0.1 * DOMAIN_WIDTH, 0.3 * DOMAIN_HEIGHT], [0.6 * DOMAIN_WIDTH, 0.3 * DOMAIN_HEIGHT], [0.1 * DOMAIN_WIDTH, 0.8 * DOMAIN_HEIGHT], [0.6 * DOMAIN_WIDTH, 0.8 * DOMAIN_HEIGHT]];
 
 /** Exact convolution of exp(−λt) with a constant or sinusoidal source. */
@@ -37,15 +43,17 @@ export function heatModes(time: number, source: Source, strength = 0.7): Float64
   for (let k = -X_ORDER; k <= X_ORDER; k++) for (let l = -Y_ORDER; l <= Y_ORDER; l++) {
     const index = ((k + X_ORDER) * Y_MODES + l + Y_ORDER) * 2;
     const kx = k * X_FREQUENCY;
-    const lambda = DIFFUSIVITY * (kx * kx + l * l), weight = X_BUMP[k + X_ORDER]! * Y_BUMP[l + Y_ORDER]!;
-    const add = (x: number, y: number, amplitude: number) => {
+    const lambda = DIFFUSIVITY * (kx * kx + l * l), sourceWeight = X_BUMP[k + X_ORDER]! * Y_BUMP[l + Y_ORDER]!;
+    // The broader initial patches have fewer Fourier modes than the sources.
+    const initialWeight = (INITIAL_X_BUMP[k + INITIAL_X_ORDER] ?? 0) * (INITIAL_Y_BUMP[l + INITIAL_Y_ORDER] ?? 0);
+    const add = (x: number, y: number, amplitude: number, weight: number) => {
       const angle = kx * x + l * y;
       coefficients[index]! += weight * amplitude * Math.cos(angle);
       coefficients[index + 1]! -= weight * amplitude * Math.sin(angle);
     };
-    for (const [x, y, amplitude] of INITIAL) add(x!, y!, amplitude! * Math.exp(-lambda * time));
-    if (source === "static") add(SOURCES[0]![0]!, SOURCES[0]![1]!, strength * sourceIntegral(lambda, time));
-    if (source === "pulsing") SOURCES.forEach(([x, y], i) => add(x!, y!, strength * sourceIntegral(lambda, time, i * Math.PI / 2)));
+    for (const [x, y, amplitude] of INITIAL) add(x!, y!, amplitude! * Math.exp(-lambda * time), initialWeight);
+    if (source === "static") add(SOURCES[0]![0]!, SOURCES[0]![1]!, strength * sourceIntegral(lambda, time), sourceWeight);
+    if (source === "pulsing") SOURCES.forEach(([x, y], i) => add(x!, y!, strength * sourceIntegral(lambda, time, i * Math.PI / 2), sourceWeight));
   }
   return coefficients;
 }
