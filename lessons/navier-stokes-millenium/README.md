@@ -139,9 +139,11 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   There is no scale bar or numeric force readout. The square force inset sits
   just above the time slider and omits the upper y-axis number.
 - In heat, compare diffusion alone, a static source, and four pulsing sources.
-  The hot region near the left edge continues on the right edge. The color
-  scale stays fixed; the numerical extrema reveal temperatures outside its
-  saturation limits. Red plus markers add heat and blue minus markers remove
+  The wide rectangular display fills the available drawing area, without edge
+  arrows. The hot region near the left edge continues on the right edge. The
+  color scale stays fixed from −20 to +20 °C; the lower-left minimum and maximum
+  use the same Celsius scale and report values beyond the color limits.
+  Red plus markers add heat and blue minus markers remove
   it. Their brightness follows the absolute source strength. These sources
   change temperature; they do not hold it at a prescribed value. Time reaches
   36 units, enough to follow nine complete pulse cycles.
@@ -210,6 +212,13 @@ the mean because the periodic domain has no heat sink. The
 model is directly evaluable at any space-time point, without a saved frame
 history. The 96×96 grid is only a display sampling of the solution. See
 [MIT's periodic Fourier PDE examples](https://math.mit.edu/classes/18.336/index.html).
+
+The rectangular view stretches this same field horizontally; it does not change
+the computational domain, periodic boundaries, diffusion, or source terms.
+One model temperature unit is displayed as 20 °C, so only the legend and
+temperature readouts are rescaled. The color mapping keeps its existing model
+range of −1 to +1. Readouts are rounded to one decimal place and are not clamped
+to the color limits.
 
 The vortex adapts the constant-strain Gaussian model in
 `~/code/navier-stokes-blowup/src/models/gaussianVortex.ts`. It uses initial
