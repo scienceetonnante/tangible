@@ -138,6 +138,11 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   and opposite, so the center of mass stays fixed. Drag either initial-velocity
   arrow, or change its speed
   and angle with the sliders. The camera fits the trajectory already drawn.
+  A sparse field of gray dots marks fixed positions in the scene. The dots
+  move with the same camera projection as the bodies, making zooming and
+  recentering visible. Their varied brightness and small screen sizes remain
+  fixed; moving time backward restores the same pattern. These visual
+  reference points do not participate in the gravitational calculation.
   The velocity arrows have plain arrowheads and retain their draggable tips.
   There is no scale bar or numeric force readout. The square force inset sits
   just above the time slider and omits the upper y-axis number.
