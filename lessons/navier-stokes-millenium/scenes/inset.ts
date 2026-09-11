@@ -13,9 +13,10 @@ export function insetBounds(box: Layout, side: "left" | "right"): InsetBounds {
 export function drawInset(g: CanvasRenderingContext2D, box: InsetBounds, options: {
   label: string; color: string; time: number; value: number; maximum: number;
   duration?: number;
+  showMaximumLabel?: boolean;
   samples: readonly (readonly [number, number])[]; equilibrium?: number; singularity?: number;
 }) {
-  const { label, color, time, value, maximum, samples, equilibrium, singularity, duration = 12 } = options;
+  const { label, color, time, value, maximum, samples, equilibrium, singularity, duration = 12, showMaximumLabel = true } = options;
   const left = box.left + 29, right = box.right - 10, top = box.top + 27, bottom = box.bottom - 20;
   const x = (t: number) => left + t / duration * (right - left), y = (v: number) => bottom - v / maximum * (bottom - top);
   g.save();
@@ -23,7 +24,10 @@ export function drawInset(g: CanvasRenderingContext2D, box: InsetBounds, options
   g.strokeStyle = COLORS.grid; g.lineWidth = 1; g.strokeRect(box.left + 0.5, box.top + 0.5, box.right - box.left - 1, box.bottom - box.top - 1);
   g.font = "12px system-ui"; g.textAlign = "left"; g.fillStyle = COLORS.ink; g.fillText(label, box.left + 9, box.top + 16);
   g.fillStyle = COLORS.muted;
-  for (const v of [0, maximum]) { line(g, left, y(v), right, y(v)); g.textAlign = "right"; g.fillText(String(Number(v.toFixed(2))), left - 6, y(v) + 4); }
+  for (const v of [0, maximum]) {
+    line(g, left, y(v), right, y(v)); g.textAlign = "right";
+    if (v === 0 || showMaximumLabel) g.fillText(String(Number(v.toFixed(2))), left - 6, y(v) + 4);
+  }
   g.textAlign = "left"; g.fillText("0", left, bottom + 14);
   g.textAlign = "center"; g.fillText("t", (left + right) / 2, bottom + 14);
   g.textAlign = "right"; g.fillText(String(duration), right, bottom + 14);

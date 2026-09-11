@@ -113,8 +113,9 @@ const STYLE = `
   .ns-time { gap: 8px; }
 }
 @container ns (height < 420px) {
-  .ns-player .xv-board { top: 22px; height: 78px; }
-  .ns-fields { left: 71%; width: 26%; top: 112px; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .ns-player .xv-board { top: 22px; height: 86px; }
+  .ns-player .xv-board-inner { gap: 10px; }
+  .ns-fields { left: 71%; width: 26%; top: 120px; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
   .ns-fields > * { grid-column: 1 / -1; }
   .ns-gravity .ns-fields > * { grid-column: auto; }
   .ns-scene fieldset { flex-wrap: wrap; gap: 0 8px; }

@@ -130,12 +130,14 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   Drag the graph to pan and use the mouse wheel to zoom. A focused graph also
   accepts arrow keys, plus, minus, and Home. Home resets the view; there is no
   separate reset-view button.
-- In gravity, move time through the default elliptical orbit, then choose
-  **At rest** and move time through collision. The default velocities are equal
+- In gravity, move time through the default elliptical orbit, then set both
+  speed sliders to zero and move time through collision. The default velocities are equal
   and opposite, so the center of mass stays fixed. Drag either initial-velocity
   arrow, or change its speed
-  and angle with the sliders. The camera fits the trajectory already drawn;
-  the small scale bar gives the current distance scale.
+  and angle with the sliders. The camera fits the trajectory already drawn.
+  The velocity arrows have plain arrowheads and retain their draggable tips.
+  There is no scale bar or numeric force readout. The square force inset sits
+  just above the time slider and omits the upper y-axis number.
 - In heat, compare diffusion alone, a static source, and four pulsing sources.
   The hot region near the left edge continues on the right edge. The color
   scale stays fixed; the numerical extrema reveal temperatures outside its
@@ -184,9 +186,17 @@ zero, so the center of mass stays at the origin while the separation varies.
 Editing the velocities independently can give the center of mass a velocity. Radial
 trajectories end at their first collision; relative transverse speeds below
 `10⁻¹²` are treated as zero to accommodate trigonometric roundoff. No force
-softening or continuation through collision is used. The lower-right Force inset has a
-fixed vertical range of 0 to 2, with an upward arrow for larger values and a
-numeric force readout. The colored disks are markers for point masses.
+softening or continuation through collision is used. The lower-right Force inset
+keeps a fixed vertical range of 0 to 2 internally, without displaying the upper
+number or a numeric force readout. An upward arrow indicates larger values.
+The colored disks are markers for point masses.
+
+For release from rest at separation `r₀`, the board gives
+`T = (π/2) √[r₀³ / (2G(m₁ + m₂))]`. The scene's values give
+`T = π/√2 ≈ 2.221`. The general expression appears as the masses fall; the
+numerical specialization remains through the collision discussion and clears
+before the orbit resumes. Displayed fractions use `\cfrac` throughout the lesson.
+On short screens, stacked equations use tighter spacing to fit these fractions.
 
 Heat evolves on `[0,2π)²` with diffusivity 0.18. Each hot or cold bump is a
 product of `[(1+cos(x−a))/2]⁴` and `[(1+cos(y−b))/2]⁴`. These functions have

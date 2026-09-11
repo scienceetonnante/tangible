@@ -24,7 +24,7 @@ Vortex stretching.
 @scene(ode)
 @chapter(ODEs)
 @clear(board)
-@board(ode-law: $\frac{dx}{dt} = f(x)$)
+@board(ode-law: $\cfrac{dx}{dt} = f(x)$)
 @board(ode-initial: $x(0) = x_0$)
 Ordinary differential equations.
 @pause(prompt: "Explore the scene.")
@@ -32,7 +32,7 @@ Ordinary differential equations.
 @scene(gravity)
 @chapter(Gravity)
 @clear(board)
-@board(gravity-law: $F = \frac{Gm_1m_2}{r^2}$)
+@board(gravity-law: $F = \cfrac{Gm_1m_2}{r^2}$)
 @board(gravity-units: $G=m_1=m_2=1$)
 Newtonian gravity.
 @pause(prompt: "Explore the scene.")

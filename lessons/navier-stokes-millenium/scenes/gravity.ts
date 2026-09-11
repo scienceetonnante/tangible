@@ -1,7 +1,7 @@
 import type { PlainState, Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
 import { collisionTime, gravityAt, velocities, type InitialVelocities } from "./gravity-model.js";
-import { arrow, clamp, COLORS, controls, dot, layout, line, prepare, scalar, slider } from "./shared.js";
+import { arrow, clamp, COLORS, controls, dot, layout, prepare, scalar, slider } from "./shared.js";
 import { drawInset, insetBounds } from "./inset.js";
 
 export const schema: Schema = {
@@ -24,12 +24,9 @@ export const scene: SceneModule = {
   schema, presets,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
-    const ui = controls(ctx, "Two equal Newtonian point masses, initially on elliptical orbits about their stationary center of mass. A lower-right inset shows the force over time. Drag the arrows to change initial velocities, or use the four speed and direction sliders. At rest sets both velocities to zero. The trajectories stop at collision; disk sizes do not represent physical radii.",
-      slider("speed1", "|v₁|", 0, 1.2) + slider("angle1", "θ₁ (°)", 0, 360, 1) + slider("speed2", "|v₂|", 0, 1.2) + slider("angle2", "θ₂ (°)", 0, 360, 1), '<button data-action="rest">At rest</button>');
+    const ui = controls(ctx, "Two equal Newtonian point masses, initially on elliptical orbits about their stationary center of mass. A lower-right inset shows the force over time. Drag the arrows to change initial velocities, or use the four speed and direction sliders. Set both speeds to zero to compare release from rest. The trajectories stop at collision; disk sizes do not represent physical radii.",
+      slider("speed1", "|v₁|", 0, 1.2) + slider("angle1", "θ₁ (°)", 0, 360, 1) + slider("speed2", "|v₂|", 0, 1.2) + slider("angle2", "θ₂ (°)", 0, 360, 1));
     ui.root.classList.add("ns-gravity");
-    ui.root.querySelector('[data-action="rest"]')!.addEventListener("click", () => {
-      ctx.write("speed1", 0); ctx.write("speed2", 0); ctx.write("time", 0);
-    }, { signal: ui.signal });
     let cachedKey = "", samples: ReturnType<typeof gravityAt>[] = [];
     let forceSamples: (readonly [number, number])[] = [];
     let view = { cx: 0, cy: 0, scale: 1, midX: 0, midY: 0 };
@@ -64,17 +61,17 @@ export const scene: SceneModule = {
           const [x, y] = project(i ? now.p2 : now.p1); g.lineTo(x!, y!); g.stroke(); g.globalAlpha = 1;
           g.fillStyle = color; dot(g, x!, y!, now.stopped ? 3 : 6);
           const [sx, sy] = project([i ? 1 : -1, 0]), [tx, ty] = arrowTip(state, i);
-          g.lineWidth = 1.5; arrow(g, sx!, sy!, tx!, ty!); g.fillStyle = color; dot(g, tx!, ty!, 3);
+          g.lineWidth = 1.5;
+          if ((i ? p.speed2 : p.speed1) > 0) arrow(g, sx!, sy!, tx!, ty!);
           g.fillText(`v${i ? "₂" : "₁"}(0)`, sx! - 14, sy! - 14);
         }
         g.restore();
-        g.strokeStyle = COLORS.muted; g.fillStyle = COLORS.muted; g.lineWidth = 1;
-        const target = 45 / view.scale, base = 10 ** Math.floor(Math.log10(target));
-        const unit = [1, 2, 5, 10].map(n => n * base).reduce((a, b) => Math.abs(a - target) < Math.abs(b - target) ? a : b);
-        line(g, b.left, b.bottom + 14, b.left + unit * view.scale, b.bottom + 14); g.fillText(String(unit), b.left + unit * view.scale + 7, b.bottom + 18);
-        drawInset(g, insetBounds(b, "right"), { label: "Force", color: COLORS.orange, samples: forceSamples,
-          time, value: now.force, maximum: 2, singularity: collision });
-        ui.render(state, now.stopped ? `Collision at T = ${collision.toFixed(3)} · Force → ∞` : `Force = ${now.force.toFixed(3)}`);
+        const forceBox = insetBounds(b, "right");
+        forceBox.bottom = b.height - 180;
+        forceBox.top = forceBox.bottom - (forceBox.right - forceBox.left);
+        drawInset(g, forceBox, { label: "Force", color: COLORS.orange, samples: forceSamples,
+          time, value: now.force, maximum: 2, showMaximumLabel: false, singularity: collision });
+        ui.render(state);
       },
       handles: () => [0, 1].map(i => ({
         id: `velocity${i + 1}`, params: [`speed${i + 1}`, `angle${i + 1}`],
