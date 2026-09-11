@@ -153,8 +153,11 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   36 units, enough to follow nine complete pulse cycles.
 - In the vortex, compare zero stretching with positive stretching. Change
   viscosity and move time both ways. Drag the view to rotate it, or focus the
-  canvas and use the arrow keys. Home resets the camera. Lower-left and
-  lower-right inset charts show the core radius and peak vorticity over time.
+  canvas and use the arrow keys. Home resets the camera; there is no reset-view
+  button or separate radius/vorticity readout. Square inset charts at the lower
+  left and right show the core radius and peak vorticity over time. They sit
+  just above the lowered time slider, and the vortex uses a taller drawing
+  area. This layout also applies to the intro, which uses the same scene.
   Time reaches 120 units. The charts begin with a 12-unit time axis and extend
   it in 12-unit steps as the simulation continues. Dashed lines mark the
   limiting values when those values lie within the plotted range. The camera
@@ -164,9 +167,8 @@ The scenes share one dark palette, a 16:9 player, a time slider near the bottom,
 and a fixed equation board on the right. No scene draws its own title or board.
 Every scene's time slider uses a 2-pixel line and a 14-pixel round blue thumb,
 with a 44-pixel-tall input area for touch interaction.
-The vortex readout sits above its time slider. Heat extrema sit inside the
-field's upper-left corner; the ODE blow-up time follows its dashed line in the
-chart. The drawing reserves space
+Heat extrema sit inside the field's upper-left corner; the ODE blow-up time
+follows its dashed line in the chart. The drawing reserves space
 for both controls and up to three caption lines, which can use the full width.
 On short screens, the physical scenes' main controls move below the board to
 give the drawing more height. The ODE initial-value slider remains beside its

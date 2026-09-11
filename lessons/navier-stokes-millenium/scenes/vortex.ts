@@ -4,6 +4,9 @@ import { streamlines, tracerAt, widthSquared, VORTEX_DURATION, type Vec3 } from 
 import { arrow, clamp, COLORS, controls, dot, layout, line, prepare, scalar, slider } from "./shared.js";
 import { drawInset, insetBounds } from "./inset.js";
 
+// Leave 8 pixels above the time slider's 44-pixel touch area.
+const BOTTOM_MARGIN = 164;
+
 export const schema: Schema = {
   strain: scalar(0.6, 0, 1.2, "axial stretching rate s"),
   viscosity: scalar(0.04, 0.01, 0.12, "kinematic viscosity ν"),
@@ -17,9 +20,9 @@ export const scene: SceneModule = {
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "A three-dimensional Gaussian vortex in an imposed strain. Blue curves show instantaneous flow direction. Orange particles follow the fluid. Pale rings mark the vortex core, not a material tube. Lower insets show core radius and peak vorticity over time; dashed lines mark their limits when visible. Drag the view or focus it and use arrow keys to rotate. The stretching, viscosity, and time sliders provide keyboard controls.",
-      slider("strain", "Stretching s", 0, 1.2) + slider("viscosity", "Viscosity ν", 0.01, 0.12, 0.001), '<button data-action="view">Reset view</button>', VORTEX_DURATION);
+      slider("strain", "Stretching s", 0, 1.2) + slider("viscosity", "Viscosity ν", 0.01, 0.12, 0.001), "", VORTEX_DURATION);
+    ui.root.classList.add("ns-vortex");
     const reset = () => { ctx.write("yaw", 0.55); ctx.write("pitch", 0.32); };
-    ui.root.querySelector('[data-action="view"]')!.addEventListener("click", reset, { signal: ui.signal });
     let state: Readonly<PlainState> = {}, anchor = { x: 0, y: 0, yaw: 0, pitch: 0 }, key = "";
     let curves: Vec3[][] = [], particles: Vec3[] = [];
     ctx.canvas.tabIndex = 0;
@@ -33,6 +36,7 @@ export const scene: SceneModule = {
       render(next) {
         state = next;
         const b = prepare(ctx, g), time = Number(state.time), p = { strain: Number(state.strain), viscosity: Number(state.viscosity) };
+        b.bottom = b.height - BOTTOM_MARGIN;
         const nextKey = `${time}:${p.strain}:${p.viscosity}`;
         if (key !== nextKey) { curves = streamlines(time, p); particles = Array.from({ length: 72 }, (_, i) => tracerAt(i, time, p)); key = nextKey; }
         const radius = Math.sqrt(widthSquared(time, p));
@@ -63,17 +67,19 @@ export const scene: SceneModule = {
         const duration = Math.max(12, Math.ceil(time / 12) * 12);
         const radii = Array.from({ length: duration * 10 + 1 }, (_, i) => [i / 10, Math.sqrt(widthSquared(i / 10, p))] as const);
         const vorticities = radii.map(([t, r]) => [t, 2 / (r * r)] as const);
-        drawInset(g, insetBounds(b, "left"), { label: "Core radius R", color: COLORS.blue, time, duration, value: radius,
+        const radiusBox = insetBounds(b, "left"), vorticityBox = insetBounds(b, "right");
+        for (const box of [radiusBox, vorticityBox]) box.top = box.bottom - (box.right - box.left);
+        drawInset(g, radiusBox, { label: "Core radius R", color: COLORS.blue, time, duration, value: radius,
           samples: radii, maximum: Math.ceil(Math.max(1, radii[radii.length - 1]![1]) * 1.1 * 5) / 5,
           equilibrium: p.strain > 0 ? Math.sqrt(4 * p.viscosity / p.strain) : undefined });
-        drawInset(g, insetBounds(b, "right"), { label: "Vorticity ω(0)", color: COLORS.orange, time, duration, value: 2 / (radius * radius),
+        drawInset(g, vorticityBox, { label: "Vorticity ω(0)", color: COLORS.orange, time, duration, value: 2 / (radius * radius),
           samples: vorticities, maximum: Math.ceil(Math.max(2, vorticities[vorticities.length - 1]![1]) * 1.1),
           equilibrium: p.strain > 0 ? p.strain / (2 * p.viscosity) : undefined });
-        ui.render(state, `R = ${radius.toFixed(2)}   ω(0) = ${(2 / (radius * radius)).toFixed(2)}`);
+        ui.render(state);
       },
       handles: () => [{
         id: "camera", params: ["yaw", "pitch"],
-        hitTest(x, y) { const b = layout(ctx); return x / b.scale >= b.left && x / b.scale <= b.right && y / b.scale >= b.top && y / b.scale <= b.bottom; },
+        hitTest(x, y) { const b = layout(ctx); return x / b.scale >= b.left && x / b.scale <= b.right && y / b.scale >= b.top && y / b.scale <= b.height - BOTTOM_MARGIN; },
         onDown(x, y, state) { anchor = { x, y, yaw: Number(state.yaw), pitch: Number(state.pitch) }; },
         onDrag(x, y) { const b = layout(ctx); return { yaw: wrap(anchor.yaw + (x - anchor.x) / b.scale * 0.01), pitch: clamp(anchor.pitch + (y - anchor.y) / b.scale * 0.01, -1.2, 1.2) }; },
       }],
