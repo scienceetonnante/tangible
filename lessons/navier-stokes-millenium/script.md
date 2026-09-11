@@ -1,19 +1,16 @@
-[[INTRO]]
-
-[[Move time continuously with max stretching and min viscosity, no equation display, camera is orbiting around the vortex. No equation on the board]]
-
 @scene(vortex)
 @chapter(What is a singularity?)
 @clear(board)
-@cue(strain = 1.2, viscosity = 0.01, time = 0, yaw = -2.7, pitch = 0.32)
-@cue(time -> 84, yaw -> 6.72, over: 35s, ease: linear)
+@cue(strain = 0.04, viscosity = 0.01, time = 0, yaw = -2.7, pitch = 0.32)
+@cue(time -> 84, yaw -> 6.72, strain -> 1, over: 35s, ease: linear)
+
 Recently, a solution to the famous Navier-Stokes millenium prize problem has been proposed by OpenAI.
 
-Let's try to understand what this mathematical problem is, and what it means for fluid dynamics. In this interactive lesson, you can always manipulate the scene as I speak, and ask questions in the chat box below.
+Let's try to understand what this mathematical problem is, and what it means for fluid dynamics. In this interactive lesson, you can always manipulate the scene as I speak, tweak parameters, and pause to ask questions in the chat box below.
 
-First of all, the famous problem we are talking about is not about solving the Navier-Stokes equation, but about investigating whether a solution to this equation could develop a singularity, what is sometimes called "a blow-up".
+First of all, the famous problem we are talking about is NOT about solving the Navier-Stokes equations. But it's about investigating whether a solution to this equation could develop a singularity, what is called "a blow-up".
 
-But to get this concept, let's start with a much simpler situation.
+To get this concept, let's start with a much simpler situation.
 
 [[SCENE 1]]
 
@@ -22,14 +19,13 @@ But to get this concept, let's start with a much simpler situation.
 @clear(board)
 @cue(equation = linear, x0 = 0.5, time = 0, panT = 0, panX = 0, zoom = 1)
 @cue(time -> 0.75, over: 8s, ease: linear)
-@board(linear-law: $\cfrac{dx}{dt}=x$)
-Consider one of the most simple differential equation, d x over d t equals x of t.
-[[display the equation on the board]]
+@board(linear-law: $\cfrac{dx}{dt}=x(t)$)
+Consider one of the simplest differential equations, d x over d t equals x of t.
 
-This equation describes a lot of self-amplificating phenomena like...
+This equation describes a lot of self-amplifiying phenomena like nuclear chain reaction, bacteria growth, etc.
 
 @cue(time -> 2.5, over: 12s, ease: linear)
-We know its exact solution, this is an exponential.
+Its exact solution is an exponential.
 But to precisely state the solution, we need to specify what the initial condition is.
 @board(linear-solution: $x(t)=x_0e^t$)
 If x at time zero is x zero, then the solution over time is x of t equals x zero times e to the power t.
@@ -55,13 +51,14 @@ For initial value x zero, the singularity is reached at time one over x zero. @c
 @clear(board)
 @cue(equation = threshold, x0 = 0.5, time = 0)
 @board(threshold-law: $\cfrac{dx}{dt}=x(x-1)$)
-If now we consider d x over d t equals x times the quantity x minus one, it gets more interesting. @cue(time -> 5, over: 3s, ease: linear) @board(threshold-decay: $0<x_0<1:\quad x(t)\to0$) If x zero is below one, the solution decreases towards zero.
+If now we consider d x over d t equals x times the quantity x minus one, it gets more interesting. @cue(time -> 5, over: 3s, ease: linear) @board(threshold-decay: $0<x_0<1:\quad x(t)\to0$) For x zero between zero and one, the solution decreases towards zero.
 [[increase x0 from below 1 to above 1]]
 @cue(x0 -> 1.5, over: 4s)
 @clear(threshold-decay) @clear(threshold-law) @board(threshold-blowup: $\begin{gathered}x_0>1:\quad x(t)\to\infty\\T=\log\cfrac{x_0}{x_0-1}\end{gathered}$)
-But if x zero is above one, we get a blow up at time capital T: the natural logarithm of the ratio of x zero to the quantity x zero minus one. For this equation, whether we get a blow-up or not depends on the initial condition. @cue(x0 -> 1.8, over: 1s) Some solutions blow up, @cue(x0 -> 0.5, over: 1s) some other don't.
+But if x zero is above one, we get a blow up at time capital T: the natural logarithm of the ratio of x zero to the quantity x zero minus one. For this equation, whether we get a blow up or not depends on the initial condition. @cue(x0 -> 1.8, over: 1s) Some solutions blow up, @cue(x0 -> 0.5, over: 1s) others don’t.
 
-@pause(prompt: "Compare initial values below, at, and above 1. Move time to draw each solution.", speak: false)
+@pause(prompt: "Compare initial values below, at, and above 1. Move time to draw each solution, and resume the lesson by pressing play when you're done.")
+
 Ok now let's move to something more physical
 
 [[SCENE 2]]
@@ -72,20 +69,25 @@ Ok now let's move to something more physical
 @cue(speed1 = 0.4, angle1 = 250, speed2 = 0.4, angle2 = 70, time = 0)
 @board(gravity-law: $F=\cfrac{Gm_1m_2}{r^2}$)
 @cue(time -> 10, over: 15s, ease: linear)
-Consider a familiar set of equations Newtonian gravity. Here we see two masses that attracts each other based on Newton's law. And you can manipulate their initial velocities and observe the resulting motion, and visualize on the chart the strength of the force between them.
+Now consider motion under Newtonian gravity. Here we see two masses that attract each other based on Newton's law. 
 
-Try changing the values, you will recover familiar orbits, @cue(speed1 = 0.5, angle1 = 270, speed2 = 0.5, angle2 = 90, time = 0) @cue(time -> 5, over: 3s, ease: linear) either bounded when masses stay close to each other, @cue(speed1 = 1, speed2 = 1, time = 0) @cue(time -> 12, over: 6.5s, ease: linear) or unbounded if they escape to infinity. @board(gravity-escape: $r(t)\to\infty\quad(t\to\infty)$) But going to infinity like this is not a blow up, because it takes an infinite amount of time.
+You can change their initial velocities and observe the resulting motion. The chart at the bottom right shows the magnitude of the force between them.
 
-@pause(prompt: "Compare an orbit with escape. Change the initial velocities and move time.", speak: false)
+Try changing the values. You will recover familiar orbits, @cue(speed1 = 0.5, angle1 = 270, speed2 = 0.5, angle2 = 90, time = 0) @cue(time -> 5, over: 3s, ease: linear) either bounded when masses stay close to each other, @cue(speed1 = 1, speed2 = 1, time = 0) @cue(time -> 12, over: 6.5s, ease: linear) or unbounded if they escape to infinity. @board(gravity-escape: $r(t)\to\infty\quad(t\to\infty)$) 
+
+But note that going to infinity like this is not a blow up, because it takes an infinite amount of time.
+
+@pause(prompt: "Compare an orbit with escape. Change the initial velocities and move time.")
 @clear(gravity-escape)
 @cue(time = 0)
-But now consider the very particular setting @cue(speed1 -> 0, speed2 -> 0, over: 2s) where their initial velocity to zero. @clear(gravity-law) @board(gravity-collapse-time: $T=\cfrac{\pi}{2}\sqrt{\cfrac{r_0^3}{2G(m_1+m_2)}}$) @cue(time -> 2.22144147, over: 4.2s, ease: linear) Then the two masses will race straight to each other and collide in finite time. @cue(time = 2.222) @clear(gravity-collapse-time) @board(gravity-collapse-value: $T=\cfrac{\pi}{\sqrt{2}}\approx2.221$) @board(gravity-collision: $r\to0\quad\Longrightarrow\quad F\to\infty$) When they collide, the force between them becomes infinite.
+
+Now consider the very particular initial condition @cue(speed1 -> 0, speed2 -> 0, over: 2s) where the initial velocities of both masses are zero. @clear(gravity-law) @board(gravity-collapse-time: $T=\cfrac{\pi}{2}\sqrt{\cfrac{r_0^3}{2G(m_1+m_2)}}$) @cue(time -> 2.22144147, over: 4.2s, ease: linear) Then the two will race straight to each other and collide in finite time. @cue(time = 2.222) @clear(gravity-collapse-time) @board(gravity-collapse-value: $T=\cfrac{\pi}{\sqrt{2}}\approx2.221$) @board(gravity-collision: $r\to0\quad\Longrightarrow\quad F\to\infty$) When they collide, the force between them becomes infinite.
 This is a collision singularity.
 
 @clear(gravity-collision)
 @cue(time = 0)
 @cue(time -> 2.222, over: 14s, ease: linear)
-But note that the existence of singularities in Newtonian gravity does not prove Newton's equation are wrong or useless. It just illustrates they have certain mathematical singularities, and these singularities corresponds to situations where physical assumptions gets invalid. @cue(time = 1.9) @cue(time -> 2.222, over: 9s, ease: linear) For instance, here, we know that real masses are not point particles, so in real life we don't reach collision singularity. We just reach a regime where Newtonian gravity by itself is not enought.
+But note that the existence of singularities in Newtonian gravity does not prove Newton's equations are wrong or useless. It just illustrates they have certain mathematical singularities, and these singularities correspond to situations where the physical assumptions break down. @cue(time = 1.9) @cue(time -> 2.222, over: 9s, ease: linear) For instance, here, we know that real masses are not point particles, so in real life we don't reach a collision singularity. We just reach a regime where Newtonian gravity by itself is not enough.
 
 @clear(gravity-collapse-value)
 @cue(speed1 = 0.4, angle1 = 250, speed2 = 0.4, angle2 = 70, time = 0)
@@ -100,18 +102,19 @@ These equations were ordinary differential equations. To build our way toward Na
 @clear(board)
 @cue(source = none, time = 0)
 @cue(time -> 1, over: 11s, ease: linear)
-@board(heat-law: $\partial_t T=\kappa\Delta T$)
-One of the simplest and most useful PDEs in physics is the heat equation. [[show the equation]]. It governs the evolution of temperature for every point in space, and the temperature evolves over time following this equation.
+
+@board(heat-law: $\cfrac{\partial T}{\partial t}=\kappa\Delta T$)
+
+One of the simplest and most useful PDEs in physics is the heat equation. It governs the evolution of temperature for every point in space, and the temperature evolves over time following this diffusion equation.
 
 @cue(time = 0)
 @cue(time -> 0.8, over: 11s, ease: linear)
-When we consider PDEs, we have to specify not only the initial condition, the temperature at every point at time zero, @clear(heat-law) @board(heat-boundary: $\begin{gathered}T(0,y,t)=T(2\pi,y,t)\\T(x,0,t)=T(x,2\pi,t)\end{gathered}$) but also the boundary conditions: what happens at the spatial boundary of the domain.
+When we consider partial differential equations, we have to specify not only the initial condition, the temperature at every point at time zero, @clear(heat-law) but also the boundary conditions: what happens at the spatial boundary of the domain.
 
 @cue(time -> 3, over: 20s, ease: linear)
 One way to circumvent this is to consider an infinite space, no boundaries. Another way is to apply the so-called periodic boundary conditions. We identify the opposite sides of the domain. In 2D, it geometrically corresponds to solving the equation on a torus. This is what we do here, see how the red spot on the left also appears on the right.
 
-@clear(heat-boundary)
-@board(heat-diffusion-law: $\partial_t T=\kappa\Delta T$)
+@board(heat-diffusion-law: $\cfrac{\partial T}{\partial t}=\kappa\Delta T$)
 @cue(time = 0)
 Here I set up a certain initial condition, and @cue(time -> 12, over: 17s, ease: linear) if we advance time, we can see how the temperature evolves. One thing you might observe from here is that temperature spreads, but it does not seem like it can explode anywhere. We don't see a singularity. You might think: maybe we should try with different initial conditions? Well it won't work either.
 
