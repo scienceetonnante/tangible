@@ -1,7 +1,7 @@
 import type { Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
 import { heatGrid, sourcePulse, DOMAIN_WIDTH, DOMAIN_HEIGHT, GRID_COLUMNS, GRID_ROWS, HEAT_DURATION, SOURCES, type Source } from "./heat-model.js";
-import { clamp, COLORS, controls, dot, line, prepare, radios, scalar, choice } from "./shared.js";
+import { clamp, COLORS, controls, DESIGN_SIZE, dot, line, prepare, radios, scalar, choice } from "./shared.js";
 
 const CELSIUS_PER_UNIT = 20;
 
@@ -24,6 +24,7 @@ export function heatColor(value: number): [number, number, number] {
 
 export const scene: SceneModule = {
   schema,
+  designSize: DESIGN_SIZE,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const heatmap = document.createElement("canvas"); heatmap.width = GRID_COLUMNS; heatmap.height = GRID_ROWS;

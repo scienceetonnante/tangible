@@ -1,7 +1,7 @@
 import type { PlainState, Schema } from "@tangible/core";
 import type { SceneContext, SceneModule } from "@tangible/player";
 import { blowupTime, odeValue, type Equation } from "./ode-model.js";
-import { clamp, COLORS, controls, dot, layout, line, prepare, radios, scalar, choice, slider } from "./shared.js";
+import { clamp, COLORS, controls, DESIGN_SIZE, dot, layout, line, prepare, radios, scalar, choice, slider } from "./shared.js";
 
 export const schema: Schema = {
   equation: choice("linear", ["linear", "quadratic", "threshold"], "right-hand side of dx/dt"),
@@ -30,6 +30,7 @@ function tickStep(span: number) {
 
 export const scene: SceneModule = {
   schema,
+  designSize: DESIGN_SIZE,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). A faint curve shows the full solution in the visible range; the bright curve follows it up to time t. Both stop at a singularity. The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",

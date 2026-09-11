@@ -253,6 +253,33 @@ three-dimensional coordinates before drawing to the canvas.
 
 ## Validation
 
+All four scenes use a 1280 × 720 reference composition through the player's
+`designSize` option. Larger players enlarge the canvas marks, equations,
+controls, captions, and inset graphs together. Below the reference size, the
+existing compact layouts retain their text sizes and 44-pixel touch targets.
+The shared drawing layout uses `ctx.size()` so HTML positions and canvas
+coordinates remain aligned at every display density.
+
+To repeat the scaling review, build and serve the lesson, then run the review
+script from another terminal:
+
+```bash
+pnpm lesson build --offline --bundle --lesson lessons/navier-stokes-millenium
+pnpm lesson serve --lesson lessons/navier-stokes-millenium --port 4185
+# In another terminal:
+node lessons/navier-stokes-millenium/scaling-review.mjs
+```
+
+The script opens Chromium and WebKit and checks matching narrated states at
+1280 × 800, 2560 × 1440, 3840 × 2160, 1024 × 768, 667 × 375, 844 × 390,
+and 896 × 414. It checks inset proportions, canvas resolution, equation fit,
+caption clearance, touch targets, camera dragging, ODE panning and zooming,
+native controls, and pause/resume. All 56 scene/size comparisons passed.
+Screenshots and measurements go to `build/scaling-review/`.
+
+The local narration build currently reports one overlapping gravity time cue
+at line 84 of `script.md`; the scaling change does not alter narration or cues.
+
 ```bash
 pnpm exec vitest run lessons/navier-stokes-millenium/scenes/models.test.ts
 pnpm exec tsc -p lessons/navier-stokes-millenium/tsconfig.json

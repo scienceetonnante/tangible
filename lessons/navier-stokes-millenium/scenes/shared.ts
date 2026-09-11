@@ -2,6 +2,7 @@ import type { ParamSpec, PlainState } from "@tangible/core";
 import type { SceneContext } from "@tangible/player";
 
 export const COLORS = { background: "#090d13", ink: "#dce5ee", muted: "#8e9eaf", grid: "#25303d", blue: "#76b8f5", orange: "#f2ae7c" };
+export const DESIGN_SIZE = { width: 1280, height: 720 };
 export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 export function scalar(value: number, min: number, max: number, label: string, ownership: ParamSpec["ownership"] = "shared"): ParamSpec {
   return { type: { kind: "scalar", range: [min, max] }, default: value, interpolate: "lerp", ownership, label };
@@ -18,9 +19,7 @@ export function radios(param: string, label: string, options: [string, string][]
 
 /** Each scene uses the same visual rectangle, board space and controls. */
 export function layout(ctx: SceneContext) {
-  const { width, height } = ctx.viewport();
-  const scale = width / (ctx.canvas.getBoundingClientRect().width || width);
-  const w = width / scale, h = height / scale;
+  const { width: w, height: h, canvasScale: scale } = ctx.size();
   return { width: w, height: h, left: w * 0.065, right: w * 0.665, top: h < 420 ? 22 : 84, bottom: h - 220, scale };
 }
 export type Layout = ReturnType<typeof layout>;
@@ -97,7 +96,7 @@ const STYLE = `
 .ns-scene button:hover { background: #182330; }
 .ns-scene :focus-visible { outline: 2px solid #f2ae7c; outline-offset: 3px; }
 .ns-reading { position: absolute; left: 4%; width: 64%; bottom: 174px; color: #8e9eaf; font-size: 12px; }
-.ns-player .xv-board { top: 84px; right: 3%; width: 26%; height: calc(100% - 200px); padding: 0 4px; color: #dce5ee; font-size: clamp(14px, 1.65vw, 21px); }
+.ns-player .xv-board { top: 84px; right: 3%; width: 26%; height: calc(100% - 200px); padding: 0 4px; color: #dce5ee; font-size: clamp(14px, 1.65cqw, 21px); }
 .ns-player .xv-board-inner { gap: 22px; }
 .ns-player .xv-board .katex { font-size: 1em; }
 .ns-player .xv-hl { background: #4c3b26; }
@@ -107,7 +106,7 @@ const STYLE = `
 .ns-player .xv-elapsed { color: #a9b8c8; }
 .ns-player .xv-credit { color: #c9d7e6; background: #1c2733; }
 .ns-player .xv-credit:hover { background: #253445; }
-@media (max-width: 900px) {
+@container ns (width <= 900px) {
   .ns-fields { gap: 12px; }
   .ns-scene fieldset { gap: 8px; }
   .ns-time { gap: 8px; }

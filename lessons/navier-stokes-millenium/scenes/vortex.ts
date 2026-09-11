@@ -1,7 +1,7 @@
 import type { PlainState, Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
 import { streamlines, tracerAt, widthSquared, VORTEX_DURATION, type Vec3 } from "./vortex-model.js";
-import { arrow, clamp, COLORS, controls, dot, layout, line, prepare, scalar, slider } from "./shared.js";
+import { arrow, clamp, COLORS, controls, DESIGN_SIZE, dot, layout, line, prepare, scalar, slider } from "./shared.js";
 import { drawInset, insetBounds } from "./inset.js";
 
 // Leave 8 pixels above the time slider's 44-pixel touch area.
@@ -17,6 +17,7 @@ export const schema: Schema = {
 
 export const scene: SceneModule = {
   schema,
+  designSize: DESIGN_SIZE,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "A three-dimensional Gaussian vortex in an imposed strain. Blue curves show instantaneous flow direction. Orange particles follow the fluid. Pale rings mark the vortex core, not a material tube. Lower insets show core radius and peak vorticity over time; dashed lines mark their limits when visible. Drag the view or focus it and use arrow keys to rotate. The stretching, viscosity, and time sliders provide keyboard controls.",

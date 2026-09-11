@@ -1,7 +1,7 @@
 import type { PlainState, Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
 import { collisionTime, gravityAt, velocities, type InitialVelocities } from "./gravity-model.js";
-import { arrow, clamp, COLORS, controls, dot, layout, prepare, scalar, slider } from "./shared.js";
+import { arrow, clamp, COLORS, controls, DESIGN_SIZE, dot, layout, prepare, scalar, slider } from "./shared.js";
 import { drawInset, insetBounds } from "./inset.js";
 
 export const schema: Schema = {
@@ -22,6 +22,7 @@ function parameters(state: Readonly<PlainState>): InitialVelocities {
 
 export const scene: SceneModule = {
   schema, presets,
+  designSize: DESIGN_SIZE,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "Two equal Newtonian point masses, initially on elliptical orbits about their stationary center of mass. A lower-right inset shows the force over time. Drag the arrows to change initial velocities, or use the four speed and direction sliders. Set both speeds to zero to compare release from rest. The trajectories stop at collision; disk sizes do not represent physical radii.",
