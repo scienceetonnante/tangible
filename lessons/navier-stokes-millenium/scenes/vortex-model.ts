@@ -1,6 +1,6 @@
 export type Vec3 = [number, number, number];
 export interface VortexParameters { strain: number; viscosity: number }
-export const VORTEX_DURATION = 12;
+export const VORTEX_DURATION = 120;
 
 /** Gaussian vortex with R₀ = 1, Γ = 2π and constant axial strain. */
 export function widthSquared(time: number, p: VortexParameters): number {

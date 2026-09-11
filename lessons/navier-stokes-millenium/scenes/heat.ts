@@ -1,11 +1,11 @@
 import type { Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
-import { heatGrid, SOURCES, TAU, type Source } from "./heat-model.js";
-import { arrow, clamp, COLORS, controls, dot, prepare, radios, scalar, choice } from "./shared.js";
+import { heatGrid, sourcePulse, HEAT_DURATION, SOURCES, TAU, type Source } from "./heat-model.js";
+import { arrow, clamp, COLORS, controls, dot, line, prepare, radios, scalar, choice } from "./shared.js";
 
 export const schema: Schema = {
   source: choice("none", ["none", "static", "pulsing"], "heat sources on the periodic domain"),
-  time: scalar(0, 0, 12, "elapsed diffusion time"),
+  time: scalar(0, 0, HEAT_DURATION, "elapsed diffusion time"),
 };
 
 /** Fixed, symmetric color mapping: saturation is explicitly marked on the legend. */
@@ -21,8 +21,8 @@ export const scene: SceneModule = {
     const g = ctx.canvas.getContext("2d")!, size = 96;
     const heatmap = document.createElement("canvas"); heatmap.width = size; heatmap.height = size;
     const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(size, size);
-    const ui = controls(ctx, "Temperature on a square with opposite edges identified. Blue is cold and red is hot. Larger bright red dots mark the heat sources. Choose no source, a static source, or four pulsing sources. The scale is fixed between −1 and +1; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
-      radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]));
+    const ui = controls(ctx, "Temperature on a square with opposite edges identified. Blue is cold and red is hot. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. The scale is fixed between −1 and +1; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
+      radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]), "", HEAT_DURATION);
     let key = "", min = 0, max = 0;
     return {
       render(state) {
@@ -47,17 +47,20 @@ export const scene: SceneModule = {
         for (const edgeY of [y - 7, y + side + 7]) arrow(g, x + side * 0.4, edgeY, x + side * 0.6, edgeY, 4);
         for (const edgeX of [x - 7, x + side + 7]) arrow(g, edgeX, y + side * 0.6, edgeX, y + side * 0.4, 4);
         if (source !== "none") SOURCES.slice(0, source === "static" ? 1 : 4).forEach(([sx, sy], i) => {
-          const pulse = source === "static" ? 1 : (1 + Math.sin(Math.PI * time / 2 + i * Math.PI / 2)) / 2;
+          const pulse = source === "static" ? 1 : sourcePulse(time, i), intensity = Math.abs(pulse);
           const px = x + sx! / TAU * side, py = y + sy! / TAU * side;
-          g.fillStyle = "#ff493d"; g.globalAlpha = 0.16 + 0.12 * pulse; dot(g, px, py, 10);
-          g.globalAlpha = 0.55 + 0.45 * pulse; dot(g, px, py, 6);
-          g.strokeStyle = "#ffd0c4"; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
+          g.fillStyle = pulse >= 0 ? "#ff493d" : "#3988f5"; g.globalAlpha = 0.08 + 0.2 * intensity; dot(g, px, py, 11);
+          g.globalAlpha = 0.2 + 0.8 * intensity; dot(g, px, py, 7);
+          g.strokeStyle = pulse >= 0 ? "#ffd0c4" : "#c4dfff"; g.lineWidth = 1.5; g.stroke();
+          g.strokeStyle = "#ffffff"; line(g, px - 3, py, px + 3, py);
+          if (pulse >= 0) line(g, px, py - 3, px, py + 3);
+          g.globalAlpha = 1;
         });
         const barX = x + side + 27;
         for (let i = 0; i < 100; i++) { g.fillStyle = `rgb(${heatColor(1 - i / 50).join(",")})`; g.fillRect(barX, y + i / 100 * side, 6, side / 100 + 1); }
         g.fillStyle = COLORS.muted; g.font = "12px system-ui";
-        g.fillText(max > 1 ? "≥1" : "+1", barX + 11, y + 10); g.fillText("0", barX + 11, y + side / 2 + 4); g.fillText("−1", barX + 11, y + side);
-        ui.render(state, `min = ${min.toFixed(2)}   max = ${max.toFixed(2)}${max > 1 ? " · Red saturates above 1." : ""}`);
+        g.fillText(max > 1 ? "≥1" : "+1", barX + 11, y + 10); g.fillText("0", barX + 11, y + side / 2 + 4); g.fillText(min < -1 ? "≤−1" : "−1", barX + 11, y + side);
+        ui.render(state, `min = ${min.toFixed(2)}   max = ${max.toFixed(2)}${max > 1 || min < -1 ? " · Colors saturate outside [−1, 1]." : ""}`);
       },
       handles: () => [],
       dispose: () => ui.dispose(),

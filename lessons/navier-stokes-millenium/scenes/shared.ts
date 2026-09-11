@@ -46,10 +46,10 @@ export function arrow(g: CanvasRenderingContext2D, x1: number, y1: number, x2: n
   line(g, x2, y2, x2 - head * Math.cos(angle + 0.45), y2 - head * Math.sin(angle + 0.45));
 }
 
-export function controls(ctx: SceneContext, description: string, fields: string, actions = "") {
+export function controls(ctx: SceneContext, description: string, fields: string, actions = "", timeMax = 12) {
   const root = document.createElement("section"), style = document.createElement("style");
   root.className = "ns-scene";
-  root.innerHTML = `<div class="ns-fields">${fields}</div><div class="ns-time">${slider("time", "t", 0, 12, 0.001)}${actions}</div><output class="ns-reading" aria-live="off"></output>`;
+  root.innerHTML = `<div class="ns-fields">${fields}</div><div class="ns-time">${slider("time", "t", 0, timeMax, 0.001)}${actions}</div><output class="ns-reading" aria-live="off"></output>`;
   style.textContent = STYLE;
   const player = ctx.overlay.parentElement!, abort = new AbortController();
   player.classList.add("ns-player");

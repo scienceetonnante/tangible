@@ -6,7 +6,7 @@
 @chapter(What is a singularity?)
 @clear(board)
 @cue(strain = 1.2, viscosity = 0.01, time = 0, yaw = -2.7, pitch = 0.32)
-@cue(time -> 12, yaw -> 2.7, over: 37s, ease: linear)
+@cue(time -> 84, yaw -> 6.72, over: 35s, ease: linear)
 Recently, a solution to the famous Navier-Stokes millenium prize problem has been proposed by OpenAI.
 
 Let's try to understand what this mathematical problem is, and what it means for fluid dynamics. In this interactive lesson, you can always manipulate the scene as I speak, and ask questions in the chat box below.
@@ -21,13 +21,14 @@ But to get this concept, let's start with a much simpler situation.
 @chapter(Infinite growth and finite-time blow-up)
 @clear(board)
 @cue(equation = linear, x0 = 0.5, time = 0, panT = 0, panX = 0, zoom = 1)
+@cue(time -> 0.75, over: 8s, ease: linear)
 @board(linear-law: $\frac{dx}{dt}=x$)
 Consider one of the most simple differential equation, dx/dt=x(t).
 [[display the equation on the board]]
 
 This equation describes a lot of self-amplificating phenomena like...
 
-@cue(time -> 2.5, over: 6s, ease: linear)
+@cue(time -> 2.5, over: 12s, ease: linear)
 We know its exact solution, this is an exponential.
 But to precisely state the solution, we need to specify what the initial condition is.
 @board(linear-solution: $x(t)=x_0e^t$)
@@ -36,15 +37,16 @@ If x at t=0 is x0, then the solution over time is x(t) = x0 exp(t)
 
 @cue(x0 -> 4, over: 4s)
 @cue(x0 -> 0.5, at: +4s, over: 4s)
-As long as x0 is strictly positive, the solution goes to infinity [[move x0 back and forth between 0.5 and 4]]. This is the famous exponential growth we find in many phenomena. @clear(linear-law) @clear(linear-solution) @board(linear-finite: $\begin{gathered}x(t)=x_0e^t\\x(t)<\infty\quad(t<\infty)\end{gathered}$) But despite this infinite growth, it is *not* a singularity. To get a singularity, you need the solution to go to infinity in finite time.
+As long as x0 is strictly positive, the solution goes to infinity [[move x0 back and forth between 0.5 and 4]]. This is the famous exponential growth we find in many phenomena. @clear(linear-law) @clear(linear-solution) @board(linear-finite: $\begin{gathered}x(t)=x_0e^t\\x(t)<\infty\quad(t<\infty)\end{gathered}$) @cue(zoom -> 0.6, over: 7s) But despite this infinite growth, it is *not* a singularity. To get a singularity, you need the solution to go to infinity in finite time.
 
 @clear(board)
-@cue(equation = quadratic, x0 = 0.5, time = 0)
+@cue(equation = quadratic, x0 = 0.5, time = 0, zoom = 1)
+@cue(time -> 0.5, over: 4s, ease: linear)
 @board(quadratic-law: $\frac{dx}{dt}=x^2$)
 @board(quadratic-solution: $x(t)=\frac{x_0}{1-x_0t}$)
 For that, consider another equation that looks very similar dx/dt=x^2
 [[clear the board, display the equation, and its solution]]
-@cue(time -> 2, over: 6s, ease: linear)
+@cue(time -> 2, over: 4.5s, ease: linear)
 This time if we draw the solution, we can see it diverges to infinity in finite time. @cue(x0 -> 1, over: 3s) The blow-up time depends on the initial condition.
 @clear(quadratic-solution) @clear(quadratic-law) @board(quadratic-blowup: $\begin{gathered}x(t)=\frac{x_0}{1-x_0t}\\T=1/x_0\quad(x_0>0)\end{gathered}$)
 For initial value x0, the singularity is reached at t=1/x0. @cue(x0 = 0, time = 2) Unless you start from 0, @cue(x0 = 1) you get a blow-up in the solution.
@@ -52,12 +54,13 @@ For initial value x0, the singularity is reached at t=1/x0. @cue(x0 = 0, time = 
 [[clear the board, new equation]]
 @clear(board)
 @cue(equation = threshold, x0 = 0.5, time = 0)
+@cue(zoom -> 0.8, over: 3s)
 @board(threshold-law: $\frac{dx}{dt}=x(x-1)$)
 If now we consider dx/dt = x(x-1), it gets more interesting. @cue(time -> 5, over: 3s, ease: linear) @board(threshold-decay: $0<x_0<1:\quad x(t)\to0$) If x0 is below 1, the solution decreases towards 0.
 [[increase x0 from below 1 to above 1]]
 @cue(x0 -> 1.5, over: 4s)
 @clear(threshold-decay) @clear(threshold-law) @board(threshold-blowup: $\begin{gathered}x_0>1:\quad x(t)\to\infty\\T=\log\frac{x_0}{x_0-1}\end{gathered}$)
-But if x0 is above 1, we get a blow up at T = log(x0/(x0-1)). For this equation, whether we get a blow-up or not depends on the initial condition. Some solutions blow up, some other don't.
+But if x0 is above 1, we get a blow up at T = log(x0/(x0-1)). For this equation, whether we get a blow-up or not depends on the initial condition. @cue(x0 -> 1.8, over: 1s) Some solutions blow up, @cue(x0 -> 0.5, over: 1s) some other don't.
 
 @pause(prompt: "Compare initial values below, at, and above 1. Move time to draw each solution.", speak: false)
 Ok now let's move to something more physical
@@ -69,21 +72,24 @@ Ok now let's move to something more physical
 @clear(board)
 @cue(speed1 = 0.4, angle1 = 250, speed2 = 0.4, angle2 = 70, time = 0)
 @board(gravity-law: $F=\frac{Gm_1m_2}{r^2}$)
-@cue(time -> 10, over: 18s, ease: linear)
+@cue(time -> 10, over: 15s, ease: linear)
 Consider a familiar set of equations Newtonian gravity. Here we see two masses that attracts each other based on Newton's law. And you can manipulate their initial velocities and observe the resulting motion, and visualize on the chart the strength of the force between them.
 
-Try changing the values, you will recover familiar orbits, @cue(speed1 = 0.5, angle1 = 270, speed2 = 0.5, angle2 = 90, time = 0) @cue(time -> 5, over: 3s, ease: linear) either bounded when masses stay close to each other, @cue(speed1 = 1, speed2 = 1, time = 0) @cue(time -> 12, over: 8s, ease: linear) or unbounded if they escape to infinity. @board(gravity-escape: $r(t)\to\infty\quad(t\to\infty)$) But going to infinity like this is not a blow up, because it takes an infinite amount of time.
+Try changing the values, you will recover familiar orbits, @cue(speed1 = 0.5, angle1 = 270, speed2 = 0.5, angle2 = 90, time = 0) @cue(time -> 5, over: 3s, ease: linear) either bounded when masses stay close to each other, @cue(speed1 = 1, speed2 = 1, time = 0) @cue(time -> 12, over: 6.5s, ease: linear) or unbounded if they escape to infinity. @board(gravity-escape: $r(t)\to\infty\quad(t\to\infty)$) But going to infinity like this is not a blow up, because it takes an infinite amount of time.
 
 @pause(prompt: "Compare an orbit with escape. Change the initial velocities and move time.", speak: false)
 @clear(gravity-escape)
 @cue(time = 0)
-But now consider the very particular setting @cue(speed1 -> 0, speed2 -> 0, over: 2s) where their initial velocity to zero. @cue(time -> 2.22144147, over: 4.7s, ease: linear) Then the two masses will race straight to each other and collide in finite time. @cue(time = 2.222) @board(gravity-collision: $r\to0\quad\Longrightarrow\quad F\to\infty$) When they collide, the force between them becomes infinite.
+But now consider the very particular setting @cue(speed1 -> 0, speed2 -> 0, over: 2s) where their initial velocity to zero. @cue(time -> 2.22144147, over: 4.2s, ease: linear) Then the two masses will race straight to each other and collide in finite time. @cue(time = 2.222) @board(gravity-collision: $r\to0\quad\Longrightarrow\quad F\to\infty$) When they collide, the force between them becomes infinite.
 This is a collision singularity.
 
 @clear(gravity-collision)
-@board(gravity-scope: "The model treats the masses as points.")
-But note that the existence of singularities in Newtonian gravity does not prove Newton's equation are wrong or useless. It just illustrates they have certain mathematical singularities, and these singularities corresponds to situations where physical assumptions gets invalid. For instance, here, we know that real masses are not point particles, so in real life we don't reach collision singularity. We just reach a regime where Newtonian gravity by itself is not enought.
+@cue(time = 0)
+@cue(time -> 2.222, over: 14s, ease: linear)
+But note that the existence of singularities in Newtonian gravity does not prove Newton's equation are wrong or useless. It just illustrates they have certain mathematical singularities, and these singularities corresponds to situations where physical assumptions gets invalid. @cue(time = 1.9) @cue(time -> 2.222, over: 9s, ease: linear) For instance, here, we know that real masses are not point particles, so in real life we don't reach collision singularity. We just reach a regime where Newtonian gravity by itself is not enought.
 
+@cue(speed1 = 0.4, angle1 = 250, speed2 = 0.4, angle2 = 70, time = 0)
+@cue(time -> 6, over: 7s, ease: linear)
 These equations were ordinary differential equations. To build our way toward Navier-Stokes, let's move to partial differential equations.
 
 
@@ -93,30 +99,35 @@ These equations were ordinary differential equations. To build our way toward Na
 @chapter(Diffusion prevents concentration)
 @clear(board)
 @cue(source = none, time = 0)
+@cue(time -> 1, over: 11s, ease: linear)
 @board(heat-law: $\partial_t T=\kappa\Delta T$)
 One of the simplest and most useful PDE in physics is the heat equation. [[show the equation]]. It governs the evolution of temperature for every point in space, and the temperature evolves over time following this equation.
 
+@cue(time = 0)
+@cue(time -> 0.8, over: 11s, ease: linear)
 When we consider PDEs, we not only have to specify the initial condition, how is the temperature at t=0, @clear(heat-law) @board(heat-boundary: $\begin{gathered}T(0,y,t)=T(2\pi,y,t)\\T(x,0,t)=T(x,2\pi,t)\end{gathered}$) but also the boundary conditions : what happens on the spatial boundary of the domain.
 
+@cue(time -> 3, over: 20s, ease: linear)
 One way to circumvent this is to consider an infinite space, no boundaries. Another way is to apply the so-called periodic boundary conditions. We identify the opposite sides of the domain. In 2D, it geometrically corresponds to solving the equation on a torus. This is what we do here, see how the red spot on the left also appear on the right.
 
 @clear(heat-boundary)
 @board(heat-diffusion-law: $\partial_t T=\kappa\Delta T$)
-Here I set up a certain initial condition, and @cue(time -> 12, over: 16s, ease: linear) if we advance time, we can see how the temperature evolves. One thing you might observe from here is that temperature spreads, but it does not seem like it can explodes anywhere. We don't see singularity. You might think : maybe we should try with different initial conditions ? Well it won't work either.
+@cue(time = 0)
+Here I set up a certain initial condition, and @cue(time -> 12, over: 17s, ease: linear) if we advance time, we can see how the temperature evolves. One thing you might observe from here is that temperature spreads, but it does not seem like it can explodes anywhere. We don't see singularity. You might think : maybe we should try with different initial conditions ? Well it won't work either.
 
 @clear(board)
 @board(heat-bounds: $\begin{gathered}\min T_0\leq T(x,y,t)\\\leq\max T_0\end{gathered}$)
 @cue(time = 0)
-@cue(time -> 12, over: 16s, ease: linear)
+@cue(time -> 12, over: 17s, ease: linear)
 Indeed for the heat equation, there is a mathematical proof that the temperature anywhere can never go above the highest temperature present in the initial conditions. And similarly for the lowest temperature. No matter the initial condition, the temperature will stay bounded. There is no blow-up.
 
 @clear(board)
 @board(heat-forced-law: $\partial_t T=\kappa\Delta T+\htmlClass{source}{S}$)
 @highlight(heat-forced-law.source)
 @cue(source = static, time = 0)
-@cue(time -> 12, over: 12s, ease: linear)
+@cue(time -> 12, over: 11.5s, ease: linear)
 To make things more interesting, we could add heat sources. [[Add S(x,t) to the equation]]
-In practice, it means that the equation gets a second term on the right hand side, which represents sources that can act wherever and whenever we want. @cue(source = pulsing, time = 0) @cue(time -> 12, over: 18s, ease: linear) Now the question becomes : can we imagine a certain way of distributing the sources so that we get a blow-up. Once again, we can prove the answer is no. @clear(board) @board(heat-forcing: $\begin{gathered}\|T(t)\|_\infty\leq\|T_0\|_\infty\\+\int_0^t\|S(\tau)\|_\infty\,d\tau\end{gathered}$) If you keep regular sources, meaning they themselves don't reach infinity in finite time, the temperature will never blow-up. No matter how strong the sources are.
+In practice, it means that the equation gets a second term on the right hand side, which represents sources that can act wherever and whenever we want. @cue(source = pulsing, time = 0) @cue(time -> 36, over: 18s, ease: linear) @board(heat-pulses: $S_i(t)=A\sin(\frac{\pi t}{2}+\phi_i)$) Now the question becomes : can we imagine a certain way of distributing the sources so that we get a blow-up. Once again, we can prove the answer is no. @clear(board) @board(heat-forcing: $\begin{gathered}\|T(t)\|_\infty\leq\|T_0\|_\infty\\+\int_0^t\|S(\tau)\|_\infty\,d\tau\end{gathered}$) If you keep regular sources, meaning they themselves don't reach infinity in finite time, the temperature will never blow-up. No matter how strong the sources are.
 
 
 [[SCENE 4 : vortex stretching in a 3D fluid]]
@@ -124,36 +135,40 @@ In practice, it means that the equation gets a second term on the right hand sid
 @scene(vortex)
 @chapter(Stretching competes with viscosity)
 @clear(board)
-@cue(strain = 0, viscosity = 0.04, time = 0, yaw = 0.55, pitch = 0.32)
+@cue(strain = 0.6, viscosity = 0.04, time = 0, yaw = 0.55, pitch = 0.32)
+@cue(time -> 90, yaw -> 6.8, pitch -> 0.5, over: 45.8s, ease: linear)
 @board(ns-law: $\begin{gathered}\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u\\=-\htmlClass{pressure}{\nabla p}+\htmlClass{viscosity}{\nu\Delta\mathbf u}+\htmlClass{force}{\mathbf f}\\\nabla\cdot\mathbf u=0\end{gathered}$)
 Now let's turn to the famous Navier-Stokes equation. This equation is the translation to fluids of the famous Newton principle, saying that velocity evolves because of forces. In the case of a piece of fluid, several forces can be considered. @highlight(ns-law.pressure) Pressure, which puts the fluid in motion. @highlight(ns-law.viscosity) Viscosity, which is microscopic friction that tends to even the fluid velocity. @highlight(ns-law.force) Gravity. Or any other force you might think of.
 
 @clear(board)
-@board(ns-question: "Can smooth initial flow and admissible forces produce a singularity?")
 And we can ask the same questions as for the heat equation : can you find initial conditions that naturally lead to a blow-up ? alternatively, can you cook up a certain pattern of forces that would lead to one ? Or can you prove that no matter what, there is no blow-up ? Answering this question for the 3-dimensional navier-stokes equation is the millenium prize problem.
 
 @clear(board)
-@cue(time -> 2, over: 10s, ease: linear)
+@cue(strain = 0, time = 0)
+@cue(time -> 8, yaw -> 9, pitch -> 0.2, over: 16s, ease: linear)
 What you see here is an illustration of the kind of pattern that can lead to a blow-up. This is called vortex stretching. We setup a vortex of fluid along a line and we let it evolve. @board(vorticity-definition: $\boldsymbol\omega=\nabla\times\mathbf u$) How fast a vortex spins is quantified by its vorticity, which can evolve overtime.
 
 @cue(time = 0)
 @cue(strain -> 0.6, over: 2s)
-@cue(time -> 6, at: +2s, over: 13s, ease: linear)
+@cue(time -> 12, at: +2s, over: 11.5s, ease: linear)
+@cue(yaw -> 12.4, pitch -> 0.4, over: 34s, ease: linear)
 @clear(vorticity-definition) @board(vorticity-core: $\omega_{\max}=\frac{\Gamma}{\pi R^2}$)
 If we stretch the vortex up and down, the vortex tube will stretch and become thinner. Since it is thinner, it will spin faster, like an ice skater bringing their arms close to their body. So the vorticity of the vortex will increase.
 
 @clear(board)
+@cue(time -> 48, over: 20s, ease: linear)
 @board(vortex-width: $\frac{dR^2}{dt}=\htmlClass{stretch}{-sR^2}+\htmlClass{diffusion}{4\nu}$)
 We can show that there is a simple ordinary differential equation governing the evolution of the radius of the vortex.
 [[Show d(R^2)/dt = -s R^2 + 4nu, matching the Gaussian radius defined in this scene.]]
-@highlight(vortex-width.stretch) It decreases because of stretching @highlight(vortex-width.diffusion) but this is counterbalanced by the viscosity of the fluid. @cue(time -> 12, over: 4s, ease: linear) @board(vortex-balance: $R_{\mathrm{eq}}^2=\frac{4\nu}{s}>0$) And the whole thing saturates at an equilibrium value. @cue(viscosity -> 0.01, over: 2s) We could always lower viscosity @cue(strain -> 1.2, over: 2s) and increase stretching, this vortex won't blow up.
+@highlight(vortex-width.stretch) It decreases because of stretching @highlight(vortex-width.diffusion) but this is counterbalanced by the viscosity of the fluid. @board(vortex-balance: $R_{\mathrm{eq}}^2=\frac{4\nu}{s}>0$) And the whole thing saturates at an equilibrium value. @cue(viscosity -> 0.01, over: 2s) We could always lower viscosity @cue(strain -> 1.2, over: 2s) and increase stretching, this vortex won't blow up.
 
 [[The following board is a hypothetical scalar feedback model. The displayed vortex remains the constant-strain comparison, not a blow-up construction.]]
 @clear(board)
-@board(feedback-law: $\begin{gathered}\text{Hypothetical feedback}\\s=c\omega_{\max},\quad c>2\nu\\\dot\omega_{\max}=(c-2\nu)\omega_{\max}^2\end{gathered}$)
-To get an actual blow-up, you need to engineer very specific forces that will somehow pump momentum into the vortex so that the stretching increases overtime as the vorticity increases. @clear(feedback-law) @board(feedback-solution: $\begin{gathered}\text{In the scalar model:}\\a=c-2\nu>0\\\omega_{\max}(t)=\frac{\omega_0}{1-a\omega_0t}\end{gathered}$) Only in this very specific setup we can get a blow up, meaning the vorticity diverges in finite time.
+@cue(time -> 84, yaw -> 14.9, pitch -> 0.2, over: 16s, ease: linear)
+@board(feedback-law: $\begin{gathered}s=c\omega_{\max},\quad c>2\nu\\\dot\omega_{\max}=(c-2\nu)\omega_{\max}^2\end{gathered}$)
+To get an actual blow-up, you need to engineer very specific forces that will somehow pump momentum into the vortex so that the stretching increases overtime as the vorticity increases. @clear(feedback-law) @board(feedback-solution: $\begin{gathered}a=c-2\nu>0\\\omega_{\max}(t)=\frac{\omega_0}{1-a\omega_0t}\end{gathered}$) Only in this very specific setup we can get a blow up, meaning the vorticity diverges in finite time.
 [[The feedback equation recovers the quadratic ODE, with viscosity retained. This is a hypothetical closure, not a proof that admissible Navier-Stokes forcing realizes it.]]
 
 @clear(board)
-@board(model-scope: "The feedback model illustrates a mechanism. It does not settle the Millennium problem.")
+@cue(time -> 120, yaw -> 18, pitch -> 0.5, over: 21s, ease: linear)
 As for the case of Newtonian gravity, it does not mean you will create a black hole in your bath tub. It means that this configuration will push the Navier-Stokes equations in a regime for which we know they loose their physical relevance. By assuming fluids are continuous, and non-relativistic, they represent the physical nature of fluids only to a certain point.

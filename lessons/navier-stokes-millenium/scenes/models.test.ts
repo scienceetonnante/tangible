@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { blowupTime, odeValue, type Equation } from "./ode-model.js";
 import { collisionTime, gravityAt, MU, type InitialVelocities } from "./gravity-model.js";
 import { schema as gravitySchema } from "./gravity.js";
-import { DIFFUSIVITY, heatGrid, heatModes, sourceAt, temperatureAt, TAU, type Source } from "./heat-model.js";
-import { particleAt, tracerAt, vortexVelocity, widthSquared, type Vec3 } from "./vortex-model.js";
+import { DIFFUSIVITY, HEAT_DURATION, SOURCES, heatGrid, heatModes, sourceAt, temperatureAt, TAU, type Source } from "./heat-model.js";
+import { particleAt, tracerAt, vortexVelocity, widthSquared, VORTEX_DURATION, type Vec3 } from "./vortex-model.js";
 
 describe("ODE solutions and their maximal intervals", () => {
   it.each<Equation>(["linear", "quadratic", "threshold"])("satisfies the %s equation and initial condition", equation => {
@@ -98,7 +98,20 @@ describe("periodic heat flow", () => {
   it("includes the accumulating zero mode under positive heating", () => {
     const meanIndex = (4 * 9 + 4) * 2, meanSource = 0.7 * (70 / 256) ** 2;
     expect(heatModes(10, "static")[meanIndex]).toBeCloseTo(10 * meanSource, 12);
-    expect(heatModes(10, "pulsing")[meanIndex]).toBeCloseTo(20 * meanSource, 12);
+  });
+  it("alternates heating and cooling without accumulating a spatial mean", () => {
+    const [x, y] = SOURCES[0]!, meanIndex = (4 * 9 + 4) * 2;
+    expect(sourceAt(x!, y!, 1, "pulsing")).toBeCloseTo(0.7, 12);
+    expect(sourceAt(x!, y!, 3, "pulsing")).toBeCloseTo(-0.7, 12);
+    for (const time of [0.5, 1, 3, 12, HEAT_DURATION]) {
+      expect(heatModes(time, "pulsing")[meanIndex]).toBeCloseTo(0, 12);
+    }
+    for (const t of [3.3, HEAT_DURATION - 0.3]) {
+      const h = 1e-3, u = (a: number, b: number, time: number) => temperatureAt(a, b, time, "pulsing");
+      const dt = (u(x!, y!, t + h) - u(x!, y!, t - h)) / (2 * h);
+      const laplacian = (u(x! + h, y!, t) + u(x! - h, y!, t) + u(x!, y! + h, t) + u(x!, y! - h, t) - 4 * u(x!, y!, t)) / h ** 2;
+      expect(dt).toBeCloseTo(DIFFUSIVITY * laplacian + sourceAt(x!, y!, t, "pulsing"), 6);
+    }
   });
   it("agrees between point evaluation and the grid, regardless of evaluation order", () => {
     const expected = temperatureAt(TAU * 7 / 32, TAU * 13 / 32, 8, "pulsing");
@@ -134,5 +147,18 @@ describe("Gaussian vortex", () => {
     const late = tracerAt(21, 10, p); tracerAt(21, 2, p);
     expect(tracerAt(21, 10, p)).toEqual(late);
     for (let i = 0; i < 72; i++) expect(Math.abs(tracerAt(i, 12, p)[2])).toBeLessThanOrEqual(2.5 + 1e-12);
+  });
+  it("keeps the longer vortex evolution finite and independent of seeking", () => {
+    for (const strain of [0, 1e-10, 0.6, 1.2]) {
+      const p = { strain, viscosity: 0.01 };
+      for (const i of [0, 21, 71]) {
+        const late = tracerAt(i, VORTEX_DURATION, p);
+        expect(late.every(Number.isFinite)).toBe(true);
+        expect(Math.abs(late[2])).toBeLessThanOrEqual(2.5 + 1e-12);
+        tracerAt(i, 2, p);
+        expect(tracerAt(i, VORTEX_DURATION, p)).toEqual(late);
+      }
+      expect(widthSquared(VORTEX_DURATION, p)).toBeGreaterThan(0);
+    }
   });
 });

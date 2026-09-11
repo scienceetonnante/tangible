@@ -1,7 +1,7 @@
 export type Source = "none" | "static" | "pulsing";
 export const TAU = 2 * Math.PI;
 export const DIFFUSIVITY = 0.18;
-export const HEAT_DURATION = 12;
+export const HEAT_DURATION = 36;
 const ORDER = 4, WIDTH = 2 * ORDER + 1;
 const BUMP = [1, 8, 28, 56, 70, 56, 28, 8, 1].map(n => n / 256);
 const INITIAL = [[0.08 * TAU, 0.38 * TAU, 1], [0.62 * TAU, 0.7 * TAU, -1]];
@@ -15,7 +15,11 @@ export function sourceIntegral(lambda: number, time: number, phase?: number): nu
   const frequency = Math.PI / 2, angle = frequency * time + phase;
   const real = Math.cos(angle) - decay * Math.cos(phase);
   const imaginary = Math.sin(angle) - decay * Math.sin(phase);
-  return constant + (lambda * imaginary - frequency * real) / (lambda ** 2 + frequency ** 2);
+  return (lambda * imaginary - frequency * real) / (lambda ** 2 + frequency ** 2);
+}
+
+export function sourcePulse(time: number, index: number): number {
+  return Math.sin(Math.PI * time / 2 + index * Math.PI / 2);
 }
 
 /** The smooth periodic bumps have finite Fourier series, so no spectral truncation is needed. */
@@ -31,7 +35,7 @@ export function heatModes(time: number, source: Source, strength = 0.7): Float64
     };
     for (const [x, y, amplitude] of INITIAL) add(x!, y!, amplitude! * Math.exp(-lambda * time));
     if (source === "static") add(SOURCES[0]![0]!, SOURCES[0]![1]!, strength * sourceIntegral(lambda, time));
-    if (source === "pulsing") SOURCES.forEach(([x, y], i) => add(x!, y!, strength * sourceIntegral(lambda, time, i * Math.PI / 2) / 2));
+    if (source === "pulsing") SOURCES.forEach(([x, y], i) => add(x!, y!, strength * sourceIntegral(lambda, time, i * Math.PI / 2)));
   }
   return coefficients;
 }
@@ -50,7 +54,7 @@ export function sourceAt(x: number, y: number, time: number, source: Source, str
   const bump = (a: number, b: number) => ((1 + Math.cos(x - a)) / 2) ** 4 * ((1 + Math.cos(y - b)) / 2) ** 4;
   if (source === "none") return 0;
   if (source === "static") return strength * bump(SOURCES[0]![0]!, SOURCES[0]![1]!);
-  return SOURCES.reduce((sum, [a, b], i) => sum + strength / 2 * (1 + Math.sin(Math.PI * time / 2 + i * Math.PI / 2)) * bump(a!, b!), 0);
+  return SOURCES.reduce((sum, [a, b], i) => sum + strength * sourcePulse(time, i) * bump(a!, b!), 0);
 }
 
 /** Separable inverse Fourier evaluation on a display grid, without time stepping. */

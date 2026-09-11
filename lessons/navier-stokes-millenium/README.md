@@ -1,7 +1,8 @@
 # Review the narrated choreography
 
 The author's current script now has scene switches, parameter movements, board
-equations, and two silent exploration pauses. The spoken words and punctuation
+equations, and two silent exploration pauses. The board contains equations only.
+The spoken words and punctuation
 are preserved. Double-bracket hints remain beside the cues for review. The
 vortex radius hint now uses the model's actual diffusion coefficient, `4ν`.
 
@@ -9,34 +10,44 @@ Build and review the complete lesson from the repository root:
 
 ```bash
 pnpm lesson check --lesson lessons/navier-stokes-millenium
-pnpm lesson preview --silent --lesson lessons/navier-stokes-millenium
+pnpm lesson preview --offline --lesson lessons/navier-stokes-millenium
 ```
 
-The silent preview lets you review the argument through captions without a voice
-download. Cue durations are provisional. Use `--offline` for a later pass with
-local narration, then retune against the production voice once the prose is
-stable. No production voice or assistant is configured yet.
+The local Supertonic narration uses `offlineTts.speed: 1.2`, requesting speech
+20 percent faster than the default. Cue durations follow this draft voice and
+will need another timing pass if the voice or speed changes. Use `--silent` for
+a structural check without a voice download. No production voice or assistant
+is configured yet.
 
 The five chapters make the following comparisons:
 
 - The introduction advances vortex time at maximum stretching and minimum
-  viscosity while the camera rotates. The board stays empty.
+  viscosity while the camera rotates. Simulation time advances at about 2.4
+  units per second of narration, so the vortex spins throughout the passage.
+  The board stays empty.
 - The ODE chapter draws exponential growth, varies `x₀` from 0.5 to 4 and back,
-  then compares quadratic blow-up with the threshold at 1. A silent pause invites
+  then compares quadratic blow-up with the threshold at 1. A faint curve shows
+  the full solution in the visible range; the bright curve reaches only as far
+  as the selected time. A silent pause invites
   the learner to compare initial values below, at, and above that threshold.
 - Gravity compares an elliptical orbit, a circular orbit, escape, and collision
   from rest. A silent pause allows exploration before the collision example.
-- Heat keeps the initial pattern still while periodic boundaries are explained,
-  then advances diffusion. It repeats diffusion alongside the maximum principle,
-  and compares a static source with four pulsing sources. Each source comparison
+  The later discussion replays the approach to collision, then returns to an
+  orbit during the transition to PDEs.
+- Heat advances slowly while periodic boundaries are explained, then restarts
+  the diffusion example. It repeats diffusion alongside the maximum principle,
+  and compares a static heater with four sources that alternate between heating
+  and cooling. Each source comparison
   starts again from the same initial temperature field.
 - The final vortex chapter introduces the force terms, shows diffusion without
   stretching, and then adds stretching. The radius and vorticity charts show the
   approach to equilibrium. Viscosity is lowered before stretching is increased.
+  Time and camera movement continue through the longer explanations and ending.
   These sliders compare separate constant-parameter solutions. They do not
   impose a time-dependent forcing history on one evolving fluid.
 
-The final feedback board is explicitly hypothetical. For the displayed model's
+The final feedback equations remain a hypothetical scalar model, as recorded
+in the script's unspoken author notes. For the displayed model's
 normalization, `ωmax = 2/R²` gives `ωmax′ = sωmax − 2νωmax²`. Substituting
 `s = cωmax` gives the quadratic ODE `ωmax′ = (c − 2ν)ωmax²`, which blows up
 for `c > 2ν` and positive initial vorticity. The scene stays on the finite,
@@ -116,16 +127,19 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   the small scale bar gives the current distance scale.
 - In heat, compare diffusion alone, a static source, and four pulsing sources.
   The hot region near the left edge continues on the right edge. The color
-  scale stays fixed; the numerical extrema reveal temperatures above its red
-  saturation limit. Larger bright red markers identify the positive heat
-  sources, and their brightness follows the pulses. These sources add heat;
-  they do not hold their locations at a prescribed temperature.
+  scale stays fixed; the numerical extrema reveal temperatures outside its
+  saturation limits. Red plus markers add heat and blue minus markers remove
+  it. Their brightness follows the absolute source strength. These sources
+  change temperature; they do not hold it at a prescribed value. Time reaches
+  36 units, enough to follow nine complete pulse cycles.
 - In the vortex, compare zero stretching with positive stretching. Change
   viscosity and move time both ways. Drag the view to rotate it, or focus the
   canvas and use the arrow keys. Home resets the camera. Lower-left and
   lower-right inset charts show the core radius and peak vorticity over time.
-  Their axes stay fixed as time changes; dashed lines mark the limiting values
-  when those values lie within the plotted range.
+  Time reaches 120 units. The charts begin with a 12-unit time axis and extend
+  it in 12-unit steps as the simulation continues. Dashed lines mark the
+  limiting values when those values lie within the plotted range. The camera
+  can make several complete turns without reversing at the angle boundary.
 
 The scenes share one dark palette, a 16:9 player, a common time-slider location,
 and a fixed equation board on the right. No scene draws its own title or board.
@@ -166,8 +180,10 @@ product of `[(1+cos(x−a))/2]⁴` and `[(1+cos(y−b))/2]⁴`. These functions 
 finite Fourier series. Each Fourier coefficient is evolved by its exact
 exponential decay and the analytic convolution with its source. The static
 source has strength 0.7; each pulsing source has strength
-`0.35[1+sin(πt/2+φ)]`, with four equally spaced phases. The spatial mean grows
-under positive heating because the periodic domain has no heat sink. The
+`0.7 sin(πt/2+φ)`, with four equally spaced phases. Each source ranges from
+−0.7 to +0.7. Their combined spatial integral is zero at every time, so these
+four sources preserve the mean temperature. The static heater still increases
+the mean because the periodic domain has no heat sink. The
 model is directly evaluable at any space-time point, without a saved frame
 history. The 96×96 grid is only a display sampling of the solution. See
 [MIT's periodic Fourier PDE examples](https://math.mit.edu/classes/18.336/index.html).
@@ -199,8 +215,9 @@ pnpm lesson check --lesson lessons/navier-stokes-millenium
 
 The model tests cover the ODE residuals and singularities, Kepler conservation
 laws and collision time, the heat PDE and periodicity, preservation of unforced
-temperature bounds, accumulation of the forced spatial mean, incompressibility,
-and vortex particle advection. Reversing evaluation order checks that heat and
+temperature bounds, accumulation of the mean under static heating, signed
+source phases, conservation of the mean under the four pulses, incompressibility,
+and vortex particle advection through 120 time units. Reversing evaluation order checks that heat and
 vortex states do not depend on previously displayed frames.
 
 Chromium and WebKit checks cover scene selection, repeated switches, keyboard
@@ -216,6 +233,12 @@ The choreographed silent bundle was also checked in Chromium at those five
 sizes with captions enabled. Its equations fit without board scrolling, and
 the longer captions stay clear of the time slider and numerical readouts.
 The spoken words and punctuation were compared with the author's input using
-the script parser. All 18 model tests, lesson TypeScript and lint checks, and
+the script parser. All 20 model tests, lesson TypeScript and lint checks, and
 `lesson check` pass. Production-voice timing and human review of the teaching
 argument remain pending.
+
+The current local narration lasts about 7 minutes 21 seconds at speed 1.2.
+The updated bundle passed Chromium and WebKit checks at all five sizes with
+captions enabled. Pixel checks distinguish the faint full ODE curve from its
+bright prefix. The longer time controls, signed source markers, audio playback,
+seeking, and pause/resume also passed. The build has no overlapping-cue warnings.

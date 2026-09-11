@@ -30,7 +30,7 @@ export const scene: SceneModule = {
   schema,
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
-    const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
+    const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). A faint curve shows the full solution in the visible range; the bright curve follows it up to time t. Both stop at a singularity. The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
       radios("equation", "Differential equation", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 4), '<button data-action="view">Reset view</button>');
     ui.root.classList.add("ns-ode");
     const initial = ui.root.querySelector<HTMLInputElement>('[data-param="x0"]')!;
@@ -80,14 +80,18 @@ export const scene: SceneModule = {
         if (Number.isFinite(singular)) {
           g.strokeStyle = COLORS.orange; g.setLineDash([4, 5]); line(g, b.x(singular), b.top, b.x(singular), b.bottom); g.setLineDash([]);
         }
-        g.strokeStyle = COLORS.blue; g.lineWidth = 2.5; g.beginPath();
-        const end = Math.min(time, singular * (1 - 1e-8), b.tMin + b.tSpan), start = Math.max(0, b.tMin);
-        for (let i = 0; i <= 800 && end >= start; i++) {
-          const t = start + (end - start) * i / 800, value = odeValue(equation, x0, t)!;
-          const y = clamp(b.y(value), b.top - 1e4, b.bottom + 1e4);
-          if (i === 0) g.moveTo(b.x(t), y); else g.lineTo(b.x(t), y);
+        g.strokeStyle = COLORS.blue; g.lineWidth = 2.5;
+        const fullEnd = Math.min(singular * (1 - 1e-8), b.tMin + b.tSpan), start = Math.max(0, b.tMin);
+        for (const [end, opacity] of [[fullEnd, 0.22], [Math.min(time, fullEnd), 1]] as const) {
+          g.globalAlpha = opacity; g.beginPath();
+          for (let i = 0; i <= 800 && end >= start; i++) {
+            const t = start + (end - start) * i / 800, value = odeValue(equation, x0, t)!;
+            const y = clamp(b.y(value), b.top - 1e4, b.bottom + 1e4);
+            if (i === 0) g.moveTo(b.x(t), y); else g.lineTo(b.x(t), y);
+          }
+          g.stroke();
         }
-        g.stroke(); g.fillStyle = COLORS.orange; dot(g, b.x(0), b.y(x0));
+        g.globalAlpha = 1; g.fillStyle = COLORS.orange; dot(g, b.x(0), b.y(x0));
         const value = odeValue(equation, x0, time);
         if (value !== null && time > 0) { g.fillStyle = COLORS.blue; dot(g, b.x(time), b.y(value)); }
         g.restore();
