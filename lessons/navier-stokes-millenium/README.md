@@ -120,7 +120,10 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   value through 1 for `x(x−1)`. The vertical x₀ slider spans 0 to 8 beside the
   y-axis, and the time slider spans 0 to 5 across the chart width. Both use a
   small disk on a thin line, with no numeric value beside the slider. The
-  equation choices form a column inside the chart's upper-right corner.
+  orange x₀ label sits below its slider. A light-red dashed line marks a finite
+  blow-up time, with the matching T value beside its top. The label moves just
+  above the chart when needed to avoid the equation choices.
+  The equation choices form a column inside the chart's upper-right corner.
   The narration keeps the default chart scale, matching the slider ranges.
   Changing either x₀ or the equation resets time to zero. Panning
   and zooming preserve the selected time. Move time backwards after a blow-up.
@@ -152,7 +155,7 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 The scenes share one dark palette, a 16:9 player, a common time-slider location,
 and a fixed equation board on the right. No scene draws its own title or board.
 The physical scenes' numerical readout sits above the time slider; the ODE
-blow-up time sits to its right. The drawing reserves space
+blow-up time follows its dashed line in the chart. The drawing reserves space
 for both controls and up to three caption lines, which can use the full width.
 On short screens, the physical scenes' main controls move below the board to
 give the drawing more height. The ODE initial-value slider remains beside its

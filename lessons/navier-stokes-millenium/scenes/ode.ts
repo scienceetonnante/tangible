@@ -37,6 +37,7 @@ export const scene: SceneModule = {
     ui.root.classList.add("ns-ode");
     const equations = ui.root.querySelector<HTMLElement>(".ns-fields")!;
     const timeControl = ui.root.querySelector<HTMLElement>(".ns-time")!;
+    const blowupLabel = ui.root.querySelector<HTMLOutputElement>(".ns-reading")!;
     const initial = ui.root.querySelector<HTMLInputElement>('[data-param="x0"]')!;
     const initialControl = initial.closest<HTMLLabelElement>("label")!;
     initialControl.classList.add("ns-initial");
@@ -84,7 +85,7 @@ export const scene: SceneModule = {
         g.save(); g.beginPath(); g.rect(b.left, b.top, b.right - b.left, b.bottom - b.top); g.clip();
         g.strokeStyle = COLORS.muted; line(g, b.x(0), b.top, b.x(0), b.bottom); line(g, b.left, b.y(0), b.right, b.y(0));
         if (Number.isFinite(singular)) {
-          g.strokeStyle = COLORS.orange; g.setLineDash([4, 5]); line(g, b.x(singular), b.top, b.x(singular), b.bottom); g.setLineDash([]);
+          g.strokeStyle = "#f59b9b"; g.setLineDash([4, 5]); line(g, b.x(singular), b.top, b.x(singular), b.bottom); g.setLineDash([]);
         }
         g.strokeStyle = COLORS.blue; g.lineWidth = 2.5;
         const fullEnd = Math.min(singular * (1 - 1e-8), b.tMin + b.tSpan), start = Math.max(0, b.tMin);
@@ -101,7 +102,14 @@ export const scene: SceneModule = {
         const value = odeValue(equation, x0, time);
         if (value !== null && time > 0) { g.fillStyle = COLORS.blue; dot(g, b.x(time), b.y(value)); }
         g.restore();
-        ui.render(state, Number.isFinite(singular) ? `T = ${singular.toFixed(3)}${time >= singular ? " · The solution ends here." : ""}` : "");
+        const showBlowup = Number.isFinite(singular) && singular >= b.tMin && singular <= b.tMin + b.tSpan;
+        ui.render(state, showBlowup ? `T = ${singular.toFixed(3)}` : "");
+        if (showBlowup) {
+          const labelX = b.x(singular) + 8;
+          blowupLabel.style.left = `${labelX}px`;
+          // Lift the label above the plot if it would overlap the equation choices.
+          blowupLabel.style.top = `${labelX + g.measureText(blowupLabel.textContent!).width > b.right - 100 ? b.top - 20 : b.top + 8}px`;
+        }
       },
       handles: () => [{
         id: "graph", params: ["panT", "panX", "zoom"],

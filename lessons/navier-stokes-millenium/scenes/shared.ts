@@ -122,9 +122,9 @@ const STYLE = `
 .ns-ode .ns-fields { width: 88px; min-height: 0; display: block; background: #090d13e8; border-radius: 4px; }
 .ns-ode fieldset { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0 8px; }
 .ns-ode .ns-initial { position: absolute; width: 44px; pointer-events: auto; }
-.ns-ode .ns-initial span { position: absolute; top: -15px; left: 0; right: 0; justify-content: center; }
+.ns-ode .ns-initial span { position: absolute; top: calc(100% + 2px); left: 0; right: 0; justify-content: center; color: #f2ae7c; }
 .ns-ode .ns-initial input { width: 44px; writing-mode: vertical-lr; direction: rtl; }
-.ns-ode .ns-reading { left: 71%; width: 26%; bottom: 140px; }
+.ns-ode .ns-reading { width: auto; bottom: auto; color: #f59b9b; white-space: nowrap; }
 .ns-ode .ns-time .ns-slider { display: block; }
 .ns-ode .ns-time .ns-slider span { position: absolute; left: -22px; top: 13px; min-width: 0; }
 .ns-ode .ns-slider output { display: none; }
