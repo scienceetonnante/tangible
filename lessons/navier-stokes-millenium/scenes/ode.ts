@@ -5,8 +5,8 @@ import { clamp, COLORS, controls, dot, layout, line, prepare, radios, scalar, ch
 
 export const schema: Schema = {
   equation: choice("linear", ["linear", "quadratic", "threshold"], "right-hand side of dx/dt"),
-  x0: scalar(0.7, 0, 4, "initial value x₀"),
-  time: scalar(2, 0, 12, "time through which the solution is drawn"),
+  x0: scalar(0.7, 0, 8, "initial value x₀"),
+  time: scalar(2, 0, 5, "time through which the solution is drawn"),
   panT: scalar(0, -12, 12, "horizontal graph offset", "viewer"),
   panX: scalar(0, -40, 40, "vertical graph offset", "viewer"),
   zoom: scalar(1, 0.2, 12, "graph magnification", "viewer"),
@@ -15,6 +15,8 @@ export const schema: Schema = {
 function graph(ctx: SceneContext, state: Readonly<PlainState>) {
   const box = layout(ctx), tMin = Number(state.panT), xMin = Number(state.panX);
   box.left = Math.max(100, box.left + 40);
+  box.top = box.height < 420 ? 22 : 32;
+  box.bottom = box.height - 200;
   const tSpan = 5 / Number(state.zoom), xSpan = 8 / Number(state.zoom);
   return { ...box, tMin, xMin, tSpan, xSpan,
     x: (t: number) => box.left + (t - tMin) / tSpan * (box.right - box.left),
@@ -31,8 +33,10 @@ export const scene: SceneModule = {
   create(ctx) {
     const g = ctx.canvas.getContext("2d")!;
     const ui = controls(ctx, "Solutions of dx/dt = x, x², or x(x−1). A faint curve shows the full solution in the visible range; the bright curve follows it up to time t. Both stop at a singularity. The vertical x₀ slider beside the axis sets the initial value. Changing x₀ or the equation resets time to zero. Drag to pan and scroll to zoom. With the graph focused, use arrow keys to pan, plus or minus to zoom, and Home to reset the view.",
-      radios("equation", "Differential equation", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 4), '<button data-action="view">Reset view</button>');
+      radios("equation", "Right-hand side of dx/dt", [["linear", "x"], ["quadratic", "x²"], ["threshold", "x(x−1)"]]) + slider("x0", "x₀", 0, 8), "", 5);
     ui.root.classList.add("ns-ode");
+    const equations = ui.root.querySelector<HTMLElement>(".ns-fields")!;
+    const timeControl = ui.root.querySelector<HTMLElement>(".ns-time")!;
     const initial = ui.root.querySelector<HTMLInputElement>('[data-param="x0"]')!;
     const initialControl = initial.closest<HTMLLabelElement>("label")!;
     initialControl.classList.add("ns-initial");
@@ -45,7 +49,6 @@ export const scene: SceneModule = {
     }, { signal: ui.signal });
     let current: Readonly<PlainState> = {}, anchor = { x: 0, y: 0, t: 0, value: 0 };
     const reset = () => { ctx.write("panT", 0); ctx.write("panX", 0); ctx.write("zoom", 1); };
-    ui.root.querySelector('[data-action="view"]')!.addEventListener("click", reset, { signal: ui.signal });
     ctx.canvas.tabIndex = 0;
     ctx.canvas.addEventListener("keydown", event => {
       const b = graph(ctx, current);
@@ -60,11 +63,14 @@ export const scene: SceneModule = {
       render(state) {
         current = state; prepare(ctx, g);
         const b = graph(ctx, state), equation = state.equation as Equation, x0 = Number(state.x0), time = Number(state.time);
-        // Match the slider's endpoints to x = 0 and x = 4 when they are in view.
-        const sliderHeight = clamp(b.y(0) - b.y(4) + 16, 44, b.bottom - b.top - 24);
-        initialControl.style.left = `${b.left - 86}px`;
-        initialControl.style.top = `${clamp(b.y(4) - 8, b.top + 24, b.bottom - sliderHeight + 8)}px`;
-        initial.style.height = `${sliderHeight}px`;
+        // A 14px thumb has its center at the axis endpoint at each range limit.
+        initialControl.style.left = `${b.left - 78}px`;
+        initialControl.style.top = `${b.top - 7}px`;
+        initial.style.height = `${b.bottom - b.top + 14}px`;
+        timeControl.style.left = `${b.left - 7}px`;
+        timeControl.style.width = `${b.right - b.left + 14}px`;
+        equations.style.left = `${b.right - 94}px`;
+        equations.style.top = `${b.top + 6}px`;
         g.strokeStyle = COLORS.grid; g.fillStyle = COLORS.muted;
         for (let t = Math.ceil(b.tMin / tickStep(b.tSpan)) * tickStep(b.tSpan); t <= b.tMin + b.tSpan; t += tickStep(b.tSpan)) {
           if (t < 0) continue;

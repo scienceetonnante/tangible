@@ -2,16 +2,20 @@
 
 The author's current script now has scene switches, parameter movements, board
 equations, and two silent exploration pauses. The board contains equations only.
-The spoken words and punctuation
-are preserved. Double-bracket hints remain beside the cues for review. The
+The ODE narration spells out mathematical expressions for TTS, while its board
+retains the mathematical notation. Other spoken passages are preserved.
+Double-bracket hints remain beside the cues for review. The
 vortex radius hint now uses the model's actual diffusion coefficient, `4ν`.
 
 Build and review the complete lesson from the repository root:
 
 ```bash
 pnpm lesson check --lesson lessons/navier-stokes-millenium
-pnpm lesson preview --offline --lesson lessons/navier-stokes-millenium
+pnpm lesson preview --silent --lesson lessons/navier-stokes-millenium
 ```
+
+The current ODE review uses silent audio. Use `--offline` in place of `--silent`
+for a later review of the revised pronunciation with the local voice.
 
 The local Supertonic narration uses `offlineTts.speed: 1.2`, requesting speech
 20 percent faster than the default. Cue durations follow this draft voice and
@@ -113,12 +117,16 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 ## What to try
 
 - In the ODE view, compare the three right-hand sides, then move the initial
-  value through 1 for `x(x−1)`. The vertical x₀ slider sits beside the y-axis,
-  and the equation choices sit at the upper right (below the board on short
-  screens). Changing either x₀ or the equation resets time to zero. Panning
+  value through 1 for `x(x−1)`. The vertical x₀ slider spans 0 to 8 beside the
+  y-axis, and the time slider spans 0 to 5 across the chart width. Both use a
+  small disk on a thin line, with no numeric value beside the slider. The
+  equation choices form a column inside the chart's upper-right corner.
+  The narration keeps the default chart scale, matching the slider ranges.
+  Changing either x₀ or the equation resets time to zero. Panning
   and zooming preserve the selected time. Move time backwards after a blow-up.
   Drag the graph to pan and use the mouse wheel to zoom. A focused graph also
-  accepts arrow keys, plus, minus, and Home.
+  accepts arrow keys, plus, minus, and Home. Home resets the view; there is no
+  separate reset-view button.
 - In gravity, move time through the default elliptical orbit, then choose
   **At rest** and move time through collision. The default velocities are equal
   and opposite, so the center of mass stays fixed. Drag either initial-velocity
@@ -143,10 +151,12 @@ rebuilds scene edits automatically and leaves the equation board area empty.
 
 The scenes share one dark palette, a 16:9 player, a common time-slider location,
 and a fixed equation board on the right. No scene draws its own title or board.
-The numerical readout sits above the time slider. The drawing reserves space
+The physical scenes' numerical readout sits above the time slider; the ODE
+blow-up time sits to its right. The drawing reserves space
 for both controls and up to three caption lines, which can use the full width.
-On short screens, the main controls move below the board to give the drawing
-more height. The ODE initial-value slider remains beside its axis at all sizes.
+On short screens, the physical scenes' main controls move below the board to
+give the drawing more height. The ODE initial-value slider remains beside its
+axis and its equation choices remain inside the chart at all sizes.
 The physical controls have shared ownership. Camera controls have viewer
 ownership. Rendering uses only current parameter values; there is no independent
 simulation clock. Leaving a scene disposes its listeners.
@@ -159,7 +169,7 @@ table. The player asks phone visitors to use landscape orientation.
 ## Mathematical scope
 
 The ODE solutions are evaluated analytically, with nonnegative initial values
-between 0 and 4. The positive branches stop at their first singularity. The
+between 0 and 8. The positive branches stop at their first singularity. The
 solution for `x(x−1)` is `x₀/[x₀+(1−x₀)eᵗ]`; the equilibria at 0 and 1 remain
 exact. The script demonstrates strictly positive initial values except for
 the explicit zero solution of the quadratic equation.

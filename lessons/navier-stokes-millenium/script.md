@@ -23,7 +23,7 @@ But to get this concept, let's start with a much simpler situation.
 @cue(equation = linear, x0 = 0.5, time = 0, panT = 0, panX = 0, zoom = 1)
 @cue(time -> 0.75, over: 8s, ease: linear)
 @board(linear-law: $\frac{dx}{dt}=x$)
-Consider one of the most simple differential equation, dx/dt=x(t).
+Consider one of the most simple differential equation, d x over d t equals x of t.
 [[display the equation on the board]]
 
 This equation describes a lot of self-amplificating phenomena like...
@@ -32,35 +32,34 @@ This equation describes a lot of self-amplificating phenomena like...
 We know its exact solution, this is an exponential.
 But to precisely state the solution, we need to specify what the initial condition is.
 @board(linear-solution: $x(t)=x_0e^t$)
-If x at t=0 is x0, then the solution over time is x(t) = x0 exp(t)
+If x at time zero is x zero, then the solution over time is x of t equals x zero times e to the power t.
 [[display the equation]]
 
 @cue(x0 -> 4, over: 4s)
 @cue(x0 -> 0.5, at: +4s, over: 4s)
-As long as x0 is strictly positive, the solution goes to infinity [[move x0 back and forth between 0.5 and 4]]. This is the famous exponential growth we find in many phenomena. @clear(linear-law) @clear(linear-solution) @board(linear-finite: $\begin{gathered}x(t)=x_0e^t\\x(t)<\infty\quad(t<\infty)\end{gathered}$) @cue(zoom -> 0.6, over: 7s) But despite this infinite growth, it is *not* a singularity. To get a singularity, you need the solution to go to infinity in finite time.
+As long as x zero is strictly positive, the solution goes to infinity [[move x0 back and forth between 0.5 and 4]]. This is the famous exponential growth we find in many phenomena. @clear(linear-law) @clear(linear-solution) @board(linear-finite: $\begin{gathered}x(t)=x_0e^t\\x(t)<\infty\quad(t<\infty)\end{gathered}$) @cue(time -> 5, over: 7s, ease: linear) But despite this infinite growth, it is *not* a singularity. To get a singularity, you need the solution to go to infinity in finite time.
 
 @clear(board)
 @cue(equation = quadratic, x0 = 0.5, time = 0, zoom = 1)
 @cue(time -> 0.5, over: 4s, ease: linear)
 @board(quadratic-law: $\frac{dx}{dt}=x^2$)
 @board(quadratic-solution: $x(t)=\frac{x_0}{1-x_0t}$)
-For that, consider another equation that looks very similar dx/dt=x^2
+For that, consider another equation that looks very similar: d x over d t equals x squared.
 [[clear the board, display the equation, and its solution]]
 @cue(time -> 2, over: 4.5s, ease: linear)
 This time if we draw the solution, we can see it diverges to infinity in finite time. @cue(x0 -> 1, over: 3s) The blow-up time depends on the initial condition.
 @clear(quadratic-solution) @clear(quadratic-law) @board(quadratic-blowup: $\begin{gathered}x(t)=\frac{x_0}{1-x_0t}\\T=1/x_0\quad(x_0>0)\end{gathered}$)
-For initial value x0, the singularity is reached at t=1/x0. @cue(x0 = 0, time = 2) Unless you start from 0, @cue(x0 = 1) you get a blow-up in the solution.
+For initial value x zero, the singularity is reached at time one over x zero. @cue(x0 = 0, time = 2) Unless you start from zero, @cue(x0 = 1) you get a blow-up in the solution.
 
 [[clear the board, new equation]]
 @clear(board)
 @cue(equation = threshold, x0 = 0.5, time = 0)
-@cue(zoom -> 0.8, over: 3s)
 @board(threshold-law: $\frac{dx}{dt}=x(x-1)$)
-If now we consider dx/dt = x(x-1), it gets more interesting. @cue(time -> 5, over: 3s, ease: linear) @board(threshold-decay: $0<x_0<1:\quad x(t)\to0$) If x0 is below 1, the solution decreases towards 0.
+If now we consider d x over d t equals x times the quantity x minus one, it gets more interesting. @cue(time -> 5, over: 3s, ease: linear) @board(threshold-decay: $0<x_0<1:\quad x(t)\to0$) If x zero is below one, the solution decreases towards zero.
 [[increase x0 from below 1 to above 1]]
 @cue(x0 -> 1.5, over: 4s)
 @clear(threshold-decay) @clear(threshold-law) @board(threshold-blowup: $\begin{gathered}x_0>1:\quad x(t)\to\infty\\T=\log\frac{x_0}{x_0-1}\end{gathered}$)
-But if x0 is above 1, we get a blow up at T = log(x0/(x0-1)). For this equation, whether we get a blow-up or not depends on the initial condition. @cue(x0 -> 1.8, over: 1s) Some solutions blow up, @cue(x0 -> 0.5, over: 1s) some other don't.
+But if x zero is above one, we get a blow up at time capital T: the natural logarithm of the ratio of x zero to the quantity x zero minus one. For this equation, whether we get a blow-up or not depends on the initial condition. @cue(x0 -> 1.8, over: 1s) Some solutions blow up, @cue(x0 -> 0.5, over: 1s) some other don't.
 
 @pause(prompt: "Compare initial values below, at, and above 1. Move time to draw each solution.", speak: false)
 Ok now let's move to something more physical

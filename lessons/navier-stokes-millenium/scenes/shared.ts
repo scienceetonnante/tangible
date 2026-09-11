@@ -82,10 +82,6 @@ const STYLE = `
 .ns-scene { font: 13px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .ns-fields { position: absolute; top: 12px; left: 4%; width: 64%; min-height: 60px; display: flex; align-items: center; gap: 20px; pointer-events: auto; }
 .ns-fields > * { flex: 1; min-width: 0; }
-.ns-ode .ns-fields { left: 71%; width: 26%; }
-.ns-ode .ns-initial { position: absolute; width: 64px; pointer-events: auto; }
-.ns-ode .ns-initial span { position: absolute; top: -23px; left: 0; right: 0; }
-.ns-ode .ns-initial input { width: 44px; margin: 0 auto; writing-mode: vertical-lr; direction: rtl; accent-color: #f2ae7c; }
 .ns-slider { display: block; min-width: 0; }
 .ns-slider span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ns-slider output { color: #8e9eaf; }
@@ -123,4 +119,23 @@ const STYLE = `
   .ns-gravity .ns-fields > * { grid-column: auto; }
   .ns-scene fieldset { flex-wrap: wrap; gap: 0 8px; }
 }
+.ns-ode .ns-fields { width: 88px; min-height: 0; display: block; background: #090d13e8; border-radius: 4px; }
+.ns-ode fieldset { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0 8px; }
+.ns-ode .ns-initial { position: absolute; width: 44px; pointer-events: auto; }
+.ns-ode .ns-initial span { position: absolute; top: -15px; left: 0; right: 0; justify-content: center; }
+.ns-ode .ns-initial input { width: 44px; writing-mode: vertical-lr; direction: rtl; }
+.ns-ode .ns-reading { left: 71%; width: 26%; bottom: 140px; }
+.ns-ode .ns-time .ns-slider { display: block; }
+.ns-ode .ns-time .ns-slider span { position: absolute; left: -22px; top: 13px; min-width: 0; }
+.ns-ode .ns-slider output { display: none; }
+.ns-ode .ns-slider input { appearance: none; background: transparent; border: 0; padding: 0; color: #76b8f5; cursor: pointer; }
+.ns-ode .ns-initial input { color: #f2ae7c; }
+.ns-ode .ns-slider input::-webkit-slider-runnable-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
+.ns-ode .ns-slider input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: currentColor; }
+.ns-ode .ns-initial input::-webkit-slider-runnable-track { width: 2px; height: 100%; }
+.ns-ode .ns-initial input::-webkit-slider-thumb { margin: 0 0 0 -6px; }
+.ns-ode .ns-slider input::-moz-range-track { width: 100%; height: 2px; background: #566472; border-radius: 1px; }
+.ns-ode .ns-slider input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
+.ns-ode .ns-initial input::-moz-range-track { width: 2px; height: 100%; }
+.ns-ode .ns-slider input::-moz-range-progress { background: transparent; }
 `;
