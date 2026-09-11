@@ -71,10 +71,10 @@ export const scene: SceneModule = {
         const radiusBox = insetBounds(b, "left"), vorticityBox = insetBounds(b, "right");
         for (const box of [radiusBox, vorticityBox]) box.top = box.bottom - (box.right - box.left);
         drawInset(g, radiusBox, { label: "Core radius R", color: COLORS.blue, time, duration, value: radius,
-          samples: radii, maximum: Math.ceil(Math.max(1, radii[radii.length - 1]![1]) * 1.1 * 5) / 5,
+          samples: radii, maximum: insetMaximum(Math.max(1, radii[radii.length - 1]![1]), [2, 5, 10]),
           equilibrium: p.strain > 0 ? Math.sqrt(4 * p.viscosity / p.strain) : undefined });
         drawInset(g, vorticityBox, { label: "Vorticity ω(0)", color: COLORS.orange, time, duration, value: 2 / (radius * radius),
-          samples: vorticities, maximum: Math.ceil(Math.max(2, vorticities[vorticities.length - 1]![1]) * 1.1),
+          samples: vorticities, maximum: insetMaximum(Math.max(2, vorticities[vorticities.length - 1]![1]), [10, 20, 40, 80]),
           equilibrium: p.strain > 0 ? p.strain / (2 * p.viscosity) : undefined });
         ui.render(state);
       },
@@ -88,5 +88,12 @@ export const scene: SceneModule = {
     };
   },
 };
+
+/** Snap to a preset range with 10% headroom, independently of rendering history. */
+function insetMaximum(peak: number, ranges: readonly number[]): number {
+  const maximum = ranges.find(limit => limit >= peak * 1.1);
+  if (maximum === undefined) throw new Error(`Vortex inset ranges do not cover peak ${peak}`);
+  return maximum;
+}
 
 function wrap(angle: number) { const turn = 2 * Math.PI; return ((angle + Math.PI) % turn + turn) % turn - Math.PI; }

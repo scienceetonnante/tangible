@@ -159,7 +159,13 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   just above the lowered time slider, and the vortex uses a taller drawing
   area. This layout also applies to the intro, which uses the same scene.
   Time reaches 120 units. The charts begin with a 12-unit time axis and extend
-  it in 12-unit steps as the simulation continues. Dashed lines mark the
+  it in 12-unit steps as the simulation continues. The vertical axes snap
+  between preset ranges: 0–2, 0–5, and 0–10 for radius, and 0–10, 0–20, 0–40,
+  and 0–80 for vorticity. Each chart uses the smallest range that contains its
+  solution over the full time window with 10% headroom. Small parameter
+  changes leave the axes fixed until a preset boundary is crossed. The range
+  depends only on the current parameters and time window, so seeking or
+  returning to the same settings restores the same axes. Dashed lines mark the
   limiting values when those values lie within the plotted range. The camera
   can make several complete turns without reversing at the angle boundary.
 
