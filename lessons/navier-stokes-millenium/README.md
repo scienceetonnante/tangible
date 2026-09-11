@@ -150,8 +150,8 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   The rectangular domain has 24 columns and 16 rows of square cells, without
   edge arrows. The hot region near the left edge continues on the right edge.
   The time slider sits lower to allow a taller field. The color scale stays
-  fixed from −20 to +20 °C, with very light gray at zero, blue for cold,
-  and red for hot. The initial cold pulse reaches about −10 °C while the hot
+  fixed from −20 to +20 °C, with very light gray at zero, deep blue for cold,
+  and dark red for hot. The initial cold pulse reaches about −10 °C while the hot
   pulse reaches about +20 °C. There is no minimum/maximum readout. Inequality
   signs on the legend indicate when temperatures exceed the color limits.
   Red plus markers add heat and blue minus markers remove

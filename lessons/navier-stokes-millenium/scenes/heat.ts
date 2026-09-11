@@ -10,7 +10,7 @@ export const schema: Schema = {
 
 /** Fixed, symmetric color mapping: saturation is explicitly marked on the legend. */
 export function heatColor(value: number): [number, number, number] {
-  const low = [62, 132, 218], middle = [242, 242, 242], high = [237, 107, 82];
+  const low = [24, 60, 170], middle = [242, 242, 242], high = [185, 24, 38];
   const end = value < 0 ? low : high, mix = clamp(Math.abs(value), 0, 1);
   return middle.map((v, i) => Math.round(v + (end[i]! - v) * mix)) as [number, number, number];
 }
