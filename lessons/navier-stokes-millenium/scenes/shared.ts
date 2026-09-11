@@ -139,4 +139,6 @@ const STYLE = `
 .ns-ode .ns-slider input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
 .ns-ode .ns-initial input::-moz-range-track { width: 2px; height: 100%; }
 .ns-ode .ns-slider input::-moz-range-progress { background: transparent; }
+.ns-heat .ns-reading { width: max-content; bottom: auto; padding: 3px 6px; border-radius: 3px; background: #090d13d9; color: #dce5ee; }
+.ns-heat .ns-time { bottom: 112px; }
 `;

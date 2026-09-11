@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { blowupTime, odeValue, type Equation } from "./ode-model.js";
 import { collisionTime, gravityAt, MU, type InitialVelocities } from "./gravity-model.js";
 import { schema as gravitySchema } from "./gravity.js";
-import { DIFFUSIVITY, HEAT_DURATION, SOURCES, heatGrid, heatModes, sourceAt, temperatureAt, TAU, type Source } from "./heat-model.js";
+import { DIFFUSIVITY, DOMAIN_WIDTH, DOMAIN_HEIGHT, GRID_COLUMNS, GRID_ROWS, HEAT_DURATION, SOURCES, heatGrid, sourceAt, temperatureAt, type Source } from "./heat-model.js";
 import { particleAt, tracerAt, vortexVelocity, widthSquared, VORTEX_DURATION, type Vec3 } from "./vortex-model.js";
 
 describe("ODE solutions and their maximal intervals", () => {
@@ -82,29 +82,32 @@ describe("periodic heat flow", () => {
     const temporal = (u(x, y, t + h) - u(x, y, t - h)) / (2 * h);
     const laplacian = (u(x + h, y, t) + u(x - h, y, t) + u(x, y + h, t) + u(x, y - h, t) - 4 * u(x, y, t)) / h ** 2;
     expect(temporal).toBeCloseTo(DIFFUSIVITY * laplacian + sourceAt(x, y, t, source), 6);
-    expect(u(x + TAU, y, t)).toBeCloseTo(u(x, y, t), 12);
-    expect(u(x, y + TAU, t)).toBeCloseTo(u(x, y, t), 12);
+    expect(u(x + DOMAIN_WIDTH, y, t)).toBeCloseTo(u(x, y, t), 12);
+    expect(u(x, y + DOMAIN_HEIGHT, t)).toBeCloseTo(u(x, y, t), 12);
+    expect(sourceAt(x + DOMAIN_WIDTH, y, t, source)).toBeCloseTo(sourceAt(x, y, t, source), 12);
+    expect(sourceAt(x, y + DOMAIN_HEIGHT, t, source)).toBeCloseTo(sourceAt(x, y, t, source), 12);
     expect(u(x, y, 0)).toBeCloseTo(temperatureAt(x, y, 0, "none"), 12);
   });
   it("obeys the unforced maximum principle and conserves the spatial mean", () => {
-    const initial = heatGrid(0, "none", 48), min = Math.min(...initial), max = Math.max(...initial);
+    const initial = heatGrid(0, "none", 72, 48), min = Math.min(...initial), max = Math.max(...initial);
     for (const time of [0.1, 1, 4, 12]) {
-      const grid = heatGrid(time, "none", 48);
+      const grid = heatGrid(time, "none", 72, 48);
       expect(Math.min(...grid)).toBeGreaterThanOrEqual(min - 1e-12);
       expect(Math.max(...grid)).toBeLessThanOrEqual(max + 1e-12);
       expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(0, 12);
     }
   });
   it("includes the accumulating zero mode under positive heating", () => {
-    const meanIndex = (4 * 9 + 4) * 2, meanSource = 0.7 * (70 / 256) ** 2;
-    expect(heatModes(10, "static")[meanIndex]).toBeCloseTo(10 * meanSource, 12);
+    const meanSource = 0.7 * (48620 / 262144) * (70 / 256), grid = heatGrid(10, "static", 72, 48);
+    expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(10 * meanSource, 12);
   });
   it("alternates heating and cooling without accumulating a spatial mean", () => {
-    const [x, y] = SOURCES[0]!, meanIndex = (4 * 9 + 4) * 2;
+    const [x, y] = SOURCES[0]!;
     expect(sourceAt(x!, y!, 1, "pulsing")).toBeCloseTo(0.7, 12);
     expect(sourceAt(x!, y!, 3, "pulsing")).toBeCloseTo(-0.7, 12);
     for (const time of [0.5, 1, 3, 12, HEAT_DURATION]) {
-      expect(heatModes(time, "pulsing")[meanIndex]).toBeCloseTo(0, 12);
+      const grid = heatGrid(time, "pulsing", 72, 48);
+      expect(grid.reduce((a, b) => a + b, 0) / grid.length).toBeCloseTo(0, 12);
     }
     for (const t of [3.3, HEAT_DURATION - 0.3]) {
       const h = 1e-3, u = (a: number, b: number, time: number) => temperatureAt(a, b, time, "pulsing");
@@ -114,9 +117,19 @@ describe("periodic heat flow", () => {
     }
   });
   it("agrees between point evaluation and the grid, regardless of evaluation order", () => {
-    const expected = temperatureAt(TAU * 7 / 32, TAU * 13 / 32, 8, "pulsing");
+    const expected = temperatureAt(DOMAIN_WIDTH * 7 / 48, DOMAIN_HEIGHT * 13 / 32, 8, "pulsing");
     heatGrid(12, "static"); heatGrid(1, "none");
-    expect(heatGrid(8, "pulsing", 32)[13 * 32 + 7]).toBeCloseTo(expected, 12);
+    expect(heatGrid(8, "pulsing", 48, 32)[13 * 48 + 7]).toBeCloseTo(expected, 12);
+  });
+  it("adds horizontal samples at equal spacing and keeps source peaks equally wide in both directions", () => {
+    expect(GRID_COLUMNS).toBeGreaterThan(GRID_ROWS);
+    expect(DOMAIN_WIDTH / GRID_COLUMNS).toBeCloseTo(DOMAIN_HEIGHT / GRID_ROWS, 12);
+    expect(heatGrid(0, "none").length).toBe(GRID_COLUMNS * GRID_ROWS);
+    const [x, y] = SOURCES[0]!, h = 1e-3;
+    const source = (a: number, b: number) => sourceAt(a, b, 0, "static");
+    const xx = (source(x! + h, y!) - 2 * source(x!, y!) + source(x! - h, y!)) / h ** 2;
+    const yy = (source(x!, y! + h) - 2 * source(x!, y!) + source(x!, y! - h)) / h ** 2;
+    expect(xx).toBeCloseTo(yy, 6);
   });
 });
 

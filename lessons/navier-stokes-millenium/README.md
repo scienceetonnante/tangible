@@ -142,9 +142,10 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   There is no scale bar or numeric force readout. The square force inset sits
   just above the time slider and omits the upper y-axis number.
 - In heat, compare diffusion alone, a static source, and four pulsing sources.
-  The wide rectangular display fills the available drawing area, without edge
-  arrows. The hot region near the left edge continues on the right edge. The
-  color scale stays fixed from −20 to +20 °C; the lower-left minimum and maximum
+  The rectangular domain has 24 columns and 16 rows of square cells, without
+  edge arrows. The hot region near the left edge continues on the right edge.
+  The time slider sits lower to allow a taller field. The color scale stays
+  fixed from −20 to +20 °C; the minimum and maximum inside the upper-left corner
   use the same Celsius scale and report values beyond the color limits.
   Red plus markers add heat and blue minus markers remove
   it. Their brightness follows the absolute source strength. These sources
@@ -159,10 +160,11 @@ rebuilds scene edits automatically and leaves the equation board area empty.
   limiting values when those values lie within the plotted range. The camera
   can make several complete turns without reversing at the angle boundary.
 
-The scenes share one dark palette, a 16:9 player, a common time-slider location,
+The scenes share one dark palette, a 16:9 player, a time slider near the bottom,
 and a fixed equation board on the right. No scene draws its own title or board.
-The physical scenes' numerical readout sits above the time slider; the ODE
-blow-up time follows its dashed line in the chart. The drawing reserves space
+The vortex readout sits above its time slider. Heat extrema sit inside the
+field's upper-left corner; the ODE blow-up time follows its dashed line in the
+chart. The drawing reserves space
 for both controls and up to three caption lines, which can use the full width.
 On short screens, the physical scenes' main controls move below the board to
 give the drawing more height. The ODE initial-value slider remains beside its
@@ -203,8 +205,11 @@ numerical specialization remains through the collision discussion and clears
 before the orbit resumes. Displayed fractions use `\cfrac` throughout the lesson.
 On short screens, stacked equations use tighter spacing to fit these fractions.
 
-Heat evolves on `[0,2π)²` with diffusivity 0.18. Each hot or cold bump is a
-product of `[(1+cos(x−a))/2]⁴` and `[(1+cos(y−b))/2]⁴`. These functions have
+Heat evolves on `[0,3π) × [0,2π)` with diffusivity 0.18 and periodic boundaries
+in both directions. Each hot or cold bump is a product of
+`[(1+cos(2(x−a)/3))/2]⁹` and `[(1+cos(y−b))/2]⁴`. The two factors have equal
+curvature at their peaks, preserving the same local width in both directions.
+These functions have
 finite Fourier series. Each Fourier coefficient is evolved by its exact
 exponential decay and the analytic convolution with its source. The static
 source has strength 0.7; each pulsing source has strength
@@ -213,11 +218,14 @@ source has strength 0.7; each pulsing source has strength
 four sources preserve the mean temperature. The static heater still increases
 the mean because the periodic domain has no heat sink. The
 model is directly evaluable at any space-time point, without a saved frame
-history. The 96×96 grid is only a display sampling of the solution. See
+history. The 144×96 sampling grid has equal spatial spacing in both directions.
+It contains six samples per displayed cell along each axis. See
 [MIT's periodic Fourier PDE examples](https://math.mit.edu/classes/18.336/index.html).
 
-The rectangular view stretches this same field horizontally; it does not change
-the computational domain, periodic boundaries, diffusion, or source terms.
+The wider domain is fixed independently of the viewport. The Fourier decay
+rates use the physical wave numbers `(2k/3, l)`, so diffusion remains isotropic.
+The view fits the domain with equal horizontal and vertical scale; resizing
+does not change the solution or stretch the cells.
 One model temperature unit is displayed as 20 °C, so only the legend and
 temperature readouts are rescaled. The color mapping keeps its existing model
 range of −1 to +1. Readouts are rounded to one decimal place and are not clamped
@@ -251,7 +259,8 @@ pnpm lesson check --lesson lessons/navier-stokes-millenium
 The model tests cover the ODE residuals and singularities, Kepler conservation
 laws and collision time, the heat PDE and periodicity, preservation of unforced
 temperature bounds, accumulation of the mean under static heating, signed
-source phases, conservation of the mean under the four pulses, incompressibility,
+source phases, conservation of the mean under the four pulses, equal spatial
+sample spacing and source-peak curvature on the wider domain, incompressibility,
 and vortex particle advection through 120 time units. Reversing evaluation order checks that heat and
 vortex states do not depend on previously displayed frames.
 
@@ -268,7 +277,7 @@ The choreographed silent bundle was also checked in Chromium at those five
 sizes with captions enabled. Its equations fit without board scrolling, and
 the longer captions stay clear of the time slider and numerical readouts.
 The spoken words and punctuation were compared with the author's input using
-the script parser. All 20 model tests, lesson TypeScript and lint checks, and
+the script parser. All 21 model tests, lesson TypeScript and lint checks, and
 `lesson check` pass. Production-voice timing and human review of the teaching
 argument remain pending.
 
@@ -277,3 +286,6 @@ The updated bundle passed Chromium and WebKit checks at all five sizes with
 captions enabled. Pixel checks distinguish the faint full ODE curve from its
 bright prefix. The longer time controls, signed source markers, audio playback,
 seeking, and pause/resume also passed. The build has no overlapping-cue warnings.
+The wider heat scene passed checks in both browsers at all five sizes for
+square cells, the inset min/max label, source positions, Celsius values, and
+caption clearance around the lower slider.

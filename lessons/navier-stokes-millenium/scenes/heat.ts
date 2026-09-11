@@ -1,6 +1,6 @@
 import type { Schema } from "@tangible/core";
 import type { SceneModule } from "@tangible/player";
-import { heatGrid, sourcePulse, HEAT_DURATION, SOURCES, TAU, type Source } from "./heat-model.js";
+import { heatGrid, sourcePulse, DOMAIN_WIDTH, DOMAIN_HEIGHT, GRID_COLUMNS, GRID_ROWS, HEAT_DURATION, SOURCES, type Source } from "./heat-model.js";
 import { clamp, COLORS, controls, dot, line, prepare, radios, scalar, choice } from "./shared.js";
 
 const CELSIUS_PER_UNIT = 20;
@@ -25,35 +25,35 @@ export function heatColor(value: number): [number, number, number] {
 export const scene: SceneModule = {
   schema,
   create(ctx) {
-    const g = ctx.canvas.getContext("2d")!, size = 96;
-    const heatmap = document.createElement("canvas"); heatmap.width = size; heatmap.height = size;
-    const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(size, size);
+    const g = ctx.canvas.getContext("2d")!;
+    const heatmap = document.createElement("canvas"); heatmap.width = GRID_COLUMNS; heatmap.height = GRID_ROWS;
+    const imageContext = heatmap.getContext("2d")!, pixels = imageContext.createImageData(GRID_COLUMNS, GRID_ROWS);
     const ui = controls(ctx, "Temperature on a rectangle with opposite edges identified. Blue is cold and red is hot. Source markers alternate between red plus signs for heating and blue minus signs for cooling. Choose no source, a static heater, or four pulsing sources. Displayed temperatures are in degrees Celsius. The color scale is fixed between −20 and +20 degrees; the minimum and maximum report temperatures beyond it. Time can be moved in either direction.",
       radios("source", "Heat sources", [["none", "No source"], ["static", "Static source"], ["pulsing", "4 pulsing sources"]]), "", HEAT_DURATION);
+    ui.root.classList.add("ns-heat");
     const reading = ui.root.querySelector<HTMLOutputElement>(".ns-reading")!;
     let key = "", min = 0, max = 0;
     return {
       render(state) {
         const b = prepare(ctx, g), time = Number(state.time), source = state.source as Source, nextKey = `${time}:${source}`;
         if (key !== nextKey) {
-          const values = heatGrid(time, source, size); min = Infinity; max = -Infinity;
+          const values = heatGrid(time, source); min = Infinity; max = -Infinity;
           values.forEach((value, i) => {
             min = Math.min(min, value); max = Math.max(max, value);
             pixels.data.set([...heatColor(value), 255], i * 4);
           });
           imageContext.putImageData(pixels, 0, 0); key = nextKey;
         }
-        // Stretch the existing periodic field for display; its coordinates and solver stay unchanged.
-        const x = b.left, y = b.top, width = b.right - b.left - 84, height = b.bottom - b.top;
+        const columns = 24, rows = 16;
+        const cell = Math.min((b.right - b.left - 84) / columns, (b.height - 164 - b.top) / rows);
+        const x = b.left, y = b.top, width = columns * cell, height = rows * cell;
         g.imageSmoothingEnabled = true; g.drawImage(heatmap, x, y, width, height);
         g.strokeStyle = COLORS.grid; g.lineWidth = 0.5;
-        for (let i = 0; i <= 16; i++) {
-          const dx = i * width / 16, dy = i * height / 16;
-          g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx, y + height); g.moveTo(x, y + dy); g.lineTo(x + width, y + dy); g.stroke();
-        }
+        for (let i = 0; i <= columns; i++) line(g, x + i * cell, y, x + i * cell, y + height);
+        for (let i = 0; i <= rows; i++) line(g, x, y + i * cell, x + width, y + i * cell);
         if (source !== "none") SOURCES.slice(0, source === "static" ? 1 : 4).forEach(([sx, sy], i) => {
           const pulse = source === "static" ? 1 : sourcePulse(time, i), intensity = Math.abs(pulse);
-          const px = x + sx! / TAU * width, py = y + sy! / TAU * height;
+          const px = x + sx! / DOMAIN_WIDTH * width, py = y + sy! / DOMAIN_HEIGHT * height;
           g.fillStyle = pulse >= 0 ? "#ff493d" : "#3988f5"; g.globalAlpha = 0.08 + 0.2 * intensity; dot(g, px, py, 11);
           g.globalAlpha = 0.2 + 0.8 * intensity; dot(g, px, py, 7);
           g.strokeStyle = pulse >= 0 ? "#ffd0c4" : "#c4dfff"; g.lineWidth = 1.5; g.stroke();
@@ -67,8 +67,9 @@ export const scene: SceneModule = {
         g.fillText(max > 1 ? "≥20 °C" : "+20 °C", barX + 11, y + 10);
         g.fillText("0 °C", barX + 11, y + height / 2 + 4);
         g.fillText(min < -1 ? "≤−20 °C" : "−20 °C", barX + 11, y + height);
-        reading.style.left = `${x}px`; reading.style.width = `${b.right - b.left}px`;
-        ui.render(state, `min = ${temperatureLabel(min)}   max = ${temperatureLabel(max)}${max > 1 || min < -1 ? " · Colors saturate outside [−20, 20] °C." : ""}`);
+        reading.style.left = `${x + 7}px`; reading.style.top = `${y + 7}px`; reading.style.maxWidth = `${width - 28}px`;
+        ui.render(state, `min = ${temperatureLabel(min)} · max = ${temperatureLabel(max)}`);
+        reading.title = max > 1 || min < -1 ? "Colors saturate outside [−20, 20] °C." : "";
       },
       handles: () => [],
       dispose: () => ui.dispose(),
